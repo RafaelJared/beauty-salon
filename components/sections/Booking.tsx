@@ -6,18 +6,38 @@ import { DayPicker } from "react-day-picker";
 import "react-day-picker/dist/style.css";
 import { es } from "date-fns/locale";
 import { format, addDays, startOfToday } from "date-fns";
-import { User, Phone, CheckCircle2, MessageCircle, ShieldCheck } from "lucide-react";
+import {
+  User, Phone, CheckCircle2, MessageCircle, ShieldCheck,
+  Palette, Wind, Highlighter, Droplets, Sparkles, Waves, Brush, Scissors,
+  type LucideIcon,
+} from "lucide-react";
+import { whatsappLink } from "@/lib/whatsapp";
 
-const WA_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "50369741855";
 
-const SERVICES_LIST = [
+// Deben coincidir con los nombres de components/sections/Services.tsx
+// (la página /agendar?servicio=... preselecciona uno de estos)
+export const SERVICES_LIST = [
   "Tinte de Cabello",
   "Alisado Permanente",
-  "Planchado",
+  "Diseño de Color",
+  "Rituales SOS",
+  "Secado/Planchado",
   "Ondas Perfectas",
+  "Esmaltado de Uñas",
   "Corte de Cabello",
-  "Pintado de Uñas",
 ];
+
+// Mismos íconos que en la página de servicios
+const SERVICE_ICONS: Record<string, LucideIcon> = {
+  "Tinte de Cabello":   Palette,
+  "Alisado Permanente": Wind,
+  "Diseño de Color":    Highlighter,
+  "Rituales SOS":       Droplets,
+  "Secado/Planchado":   Sparkles,
+  "Ondas Perfectas":    Waves,
+  "Esmaltado de Uñas":  Brush,
+  "Corte de Cabello":   Scissors,
+};
 
 const TIME_SLOTS = [
   "9:00 AM","9:30 AM","10:00 AM","10:30 AM",
@@ -28,9 +48,11 @@ const TIME_SLOTS = [
 
 const stepLabels = ["Servicio","Fecha","Hora","Datos"];
 
-export default function Booking() {
-  const [step, setStep]                       = useState(1);
-  const [selectedService, setSelectedService] = useState("");
+export default function Booking({ initialService }: { initialService?: string } = {}) {
+  // Si viene un servicio válido (desde /servicios), arranca directo en "Fecha"
+  const preselected = initialService && SERVICES_LIST.includes(initialService) ? initialService : "";
+  const [step, setStep]                       = useState(preselected ? 2 : 1);
+  const [selectedService, setSelectedService] = useState(preselected);
   const [selectedDate, setSelectedDate]       = useState<Date | undefined>();
   const [selectedTime, setSelectedTime]       = useState("");
   const [name, setName]                       = useState("");
@@ -69,7 +91,7 @@ export default function Booking() {
       `👤 *Nombre:* ${name}\n` +
       `📱 *Teléfono:* ${phone}\n\n` +
       `¿Está disponible ese horario?`;
-    window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(mensaje)}`, "_blank");
+    window.open(whatsappLink(mensaje), "_blank");
     setDone(true);
   }, [name, phone, selectedService, selectedDate, selectedTime]);
 
@@ -123,7 +145,7 @@ export default function Booking() {
                     onClick={() => isDone && setStep(s)}
                     className={`flex items-center gap-1.5 transition-all duration-300 ${active ? "opacity-100" : isDone ? "opacity-70 hover:opacity-100 cursor-pointer" : "opacity-30 cursor-default"}`}
                   >
-                    <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-body font-medium transition-colors duration-300 ${active ? "bg-gold text-white" : isDone ? "bg-rose/25 text-gold" : "bg-line text-ink-soft"}`}>
+                    <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-body font-medium transition-colors duration-300 ${active ? "bg-gold-deep text-white" : isDone ? "bg-rose/25 text-gold" : "bg-line text-ink-soft"}`}>
                       {isDone ? "✓" : s}
                     </div>
                     <span className="font-body text-xs text-ink hidden sm:block">{label}</span>
@@ -144,15 +166,28 @@ export default function Booking() {
               <h3 className="font-display text-2xl text-ink mb-2">¿Qué servicio deseas?</h3>
               <p className="font-body text-xs text-ink-soft/70 mb-6">Toca uno para continuar</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {SERVICES_LIST.map((s) => (
-                  <button key={s} type="button" onClick={() => pickService(s)}
-                    className={`text-left px-5 py-4 rounded-2xl border-2 font-body text-sm transition-all duration-200 ${
-                      selectedService === s
-                        ? "border-gold bg-rose/15 text-ink font-medium"
-                        : "border-line/60 text-ink-soft hover:border-rose hover:bg-rose/10"
-                    }`}
-                  >{s}</button>
-                ))}
+                {SERVICES_LIST.map((s) => {
+                  const Icon = SERVICE_ICONS[s];
+                  const active = selectedService === s;
+                  return (
+                    <button key={s} type="button" onClick={() => pickService(s)}
+                      className={`flex items-center justify-between gap-3 text-left px-5 py-4 rounded-2xl border-2 font-body text-sm transition-all duration-200 ${
+                        active
+                          ? "border-gold bg-rose/15 text-ink font-medium"
+                          : "border-line/60 text-ink-soft hover:border-rose hover:bg-rose/10"
+                      }`}
+                    >
+                      <span>{s}</span>
+                      {Icon && (
+                        <span className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+                          active ? "bg-gold-deep text-white" : "bg-rose/25 text-gold-deep"
+                        }`}>
+                          <Icon size={16} />
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -160,7 +195,13 @@ export default function Booking() {
           {/* Step 2 */}
           {step === 2 && !done && (
             <div>
-              <h3 className="font-display text-2xl text-ink mb-6">Elige una fecha</h3>
+              <h3 className="font-display text-2xl text-ink mb-2">Elige una fecha</h3>
+              <p className="font-body text-sm text-ink-soft mb-6">
+                ✂️ <span className="font-medium text-ink">{selectedService}</span>
+                <button type="button" onClick={() => setStep(1)} className="ml-2 text-xs text-gold-deep underline underline-offset-2 hover:text-gold">
+                  Cambiar
+                </button>
+              </p>
               <div className="flex justify-center mb-6">
                 <DayPicker
                   mode="single" selected={selectedDate} onSelect={pickDate}
@@ -186,7 +227,7 @@ export default function Booking() {
                 {TIME_SLOTS.map((t) => (
                   <button key={t} type="button" onClick={() => pickTime(t)}
                     className={`py-2.5 px-3 rounded-xl border font-body text-xs transition-all duration-200 ${
-                      selectedTime === t ? "bg-gold text-white border-gold" : "border-line/60 text-ink-soft hover:border-rose"
+                      selectedTime === t ? "bg-gold-deep text-white border-gold" : "border-line/60 text-ink-soft hover:border-rose"
                     }`}
                   >{t}</button>
                 ))}

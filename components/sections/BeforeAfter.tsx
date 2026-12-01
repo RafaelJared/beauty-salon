@@ -90,7 +90,7 @@ export default function BeforeAfter() {
             <span className="absolute top-4 left-4 px-3.5 py-1.5 rounded-full text-[0.68rem] tracking-wider uppercase font-semibold bg-ink/70 text-white backdrop-blur-sm">
               Antes
             </span>
-            <span className="absolute top-4 right-4 px-3.5 py-1.5 rounded-full text-[0.68rem] tracking-wider uppercase font-semibold bg-gold text-white">
+            <span className="absolute top-4 right-4 px-3.5 py-1.5 rounded-full text-[0.68rem] tracking-wider uppercase font-semibold bg-gold-deep text-white">
               Después
             </span>
             <div

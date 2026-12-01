@@ -3,13 +3,13 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Menu, X, CalendarHeart, MapPin } from "lucide-react";
 
 const links = [
-  { href: "#servicios", label: "Servicios" },
-  { href: "#galeria",   label: "Galería"   },
-  { href: "#opiniones", label: "Opiniones" },
-  { href: "#contacto",  label: "Contacto"  },
+  { href: "/servicios",  label: "Servicios" },
+  { href: "/#galeria",   label: "Galería"   },
+  { href: "/#opiniones", label: "Opiniones" },
+  { href: "/#contacto",  label: "Contacto"  },
 ];
 
 export default function Navbar() {
@@ -58,22 +58,35 @@ export default function Navbar() {
               </li>
             ))}
             <li>
-              <a
-                href="#reservar"
-                className="btn-primary !px-[22px] !py-[11px] !text-[0.82rem]"
+              <Link
+                href="/ubicacion"
+                aria-label="Nuestra ubicación"
+                title="Nuestra ubicación"
+                className="w-11 h-11 rounded-full border border-line bg-white/70 text-gold-deep flex items-center justify-center hover:bg-gold hover:border-gold hover:text-white transition-colors"
               >
+                <MapPin size={19} />
+              </Link>
+            </li>
+            <li>
+              <a href="/agendar" className="btn-agendar px-6 py-3 text-[0.85rem]">
+                <CalendarHeart size={17} />
                 Agendar Cita
               </a>
             </li>
           </ul>
 
           {/* Mobile: CTA siempre visible + burger */}
-          <div className="flex md:hidden items-center gap-2">
-            <a
-              href="#reservar"
-              className="font-body text-[0.7rem] font-medium bg-ink text-white px-4 py-2 rounded-full active:scale-95 transition-transform"
+          <div className="flex md:hidden items-center gap-1.5">
+            <Link
+              href="/ubicacion"
+              aria-label="Nuestra ubicación"
+              className="w-9 h-9 rounded-full border border-line bg-white/70 text-gold-deep flex items-center justify-center active:scale-95 transition-transform"
             >
-              Agendar
+              <MapPin size={17} />
+            </Link>
+            <a href="/agendar" className="btn-agendar px-4 py-2.5 text-[0.75rem]">
+              <CalendarHeart size={14} />
+              Agendar Cita
             </a>
             <button
               onClick={() => setMenuOpen(!menuOpen)}
@@ -115,13 +128,14 @@ export default function Navbar() {
             ))}
 
             <motion.a
-              href="#reservar"
+              href="/agendar"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: links.length * 0.08 }}
               onClick={() => setMenuOpen(false)}
-              className="btn-primary mt-4"
+              className="btn-agendar mt-4 px-8 py-4 text-base"
             >
+              <CalendarHeart size={20} />
               Agendar Cita
             </motion.a>
           </motion.div>

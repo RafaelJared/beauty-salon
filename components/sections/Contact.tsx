@@ -10,11 +10,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
-
-// WhatsApp
-const WA_NUMBER =
-  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/\D/g, "") ??
-  "50369741855";
+import { whatsappLink } from "@/lib/whatsapp";
 
 // Google Maps
 const MAPS_URL =
@@ -35,7 +31,7 @@ const info = [
     icon: Phone,
     label: "WhatsApp",
     value: "6974 1855",
-    href: `https://wa.me/${WA_NUMBER}`,
+    href: whatsappLink(),
   },
   {
     icon: Phone,
@@ -67,11 +63,9 @@ export default function Contact() {
 
     setLoading(true);
 
-    const text = encodeURIComponent(
+    const whatsappUrl = whatsappLink(
       `Hola! Soy *${name}* (${email}).\n\n${message}`
     );
-
-    const whatsappUrl = `https://wa.me/${WA_NUMBER}?text=${text}`;
 
     window.open(whatsappUrl, "_blank", "noopener,noreferrer");
 
@@ -87,12 +81,12 @@ export default function Contact() {
   return (
     <section
       id="contacto"
-      className="py-24 lg:py-32 bg-bg-alt"
+      className="py-14 sm:py-24 lg:py-32 bg-bg-alt"
     >
       <div className="section-padding max-w-7xl mx-auto">
 
         {/* Header */}
-        <div className="text-center mb-14">
+        <div className="text-center mb-8 sm:mb-14">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -119,7 +113,8 @@ export default function Contact() {
           </motion.h2>
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-12">
+        {/* Celular: datos → formulario → mapa. Escritorio: datos y mapa a la izquierda, formulario a la derecha */}
+        <div className="grid lg:grid-cols-2 gap-6 lg:gap-x-12 lg:gap-y-6">
 
           {/* Left: Info */}
           <motion.div
@@ -127,8 +122,9 @@ export default function Contact() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7 }}
+            className="order-1 lg:order-none lg:col-start-1 lg:row-start-1"
           >
-            <div className="space-y-5 mb-10">
+            <div className="space-y-4 sm:space-y-5 mb-6 sm:mb-10">
 
               {info.map((item) => {
                 const Icon = item.icon;
@@ -179,7 +175,7 @@ export default function Contact() {
             </div>
 
             {/* Social */}
-            <div className="flex gap-3 mb-8">
+            <div className="flex gap-3">
 
               {/* Instagram */}
               <a
@@ -194,7 +190,7 @@ export default function Contact() {
 
               {/* WhatsApp */}
               <a
-                href={`https://wa.me/${WA_NUMBER}`}
+                href={whatsappLink()}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
@@ -204,13 +200,21 @@ export default function Contact() {
               </a>
 
             </div>
+          </motion.div>
 
-            {/* Google Maps */}
+          {/* Google Maps (en celular va debajo del formulario) */}
+          <motion.div
+            initial={{ opacity: 0, x: -30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7 }}
+            className="order-3 lg:order-none lg:col-start-1 lg:row-start-2"
+          >
             <a
               href={MAPS_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="block mt-2 rounded-3xl overflow-hidden shadow-soft border border-line/40 hover:shadow-medium transition-shadow"
+              className="block rounded-3xl overflow-hidden shadow-soft border border-line/40 hover:shadow-medium transition-shadow"
             >
               <div className="relative w-full h-52 bg-line/20">
 
@@ -240,7 +244,7 @@ export default function Contact() {
             </a>
           </motion.div>
 
-          {/* Right: Form */}
+          {/* Right: Form (en celular va entre los datos de contacto y el mapa) */}
           <motion.div
             initial={{ opacity: 0, x: 30 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -249,19 +253,20 @@ export default function Contact() {
               duration: 0.7,
               delay: 0.15,
             }}
+            className="order-2 lg:order-none lg:col-start-2 lg:row-start-1 lg:row-span-2"
           >
             <form
               onSubmit={handleSend}
-              className="bg-white rounded-4xl p-8 shadow-card border border-line/40 space-y-4"
+              className="bg-white rounded-3xl sm:rounded-4xl p-5 sm:p-8 shadow-card border border-line/40 space-y-3 sm:space-y-4"
             >
 
-              <h3 className="font-display text-2xl text-ink mb-2">
+              <h3 className="font-display text-xl sm:text-2xl text-ink mb-1 sm:mb-2">
                 Envíanos un mensaje
               </h3>
 
               {/* Nombre */}
               <div>
-                <label className="font-body text-xs text-ink-soft/70 uppercase tracking-wider mb-1.5 block">
+                <label className="sr-only sm:not-sr-only sm:font-body sm:text-xs sm:text-ink-soft/70 sm:uppercase sm:tracking-wider sm:mb-1.5 sm:block">
                   Nombre
                 </label>
 
@@ -272,13 +277,13 @@ export default function Contact() {
                     setName(e.target.value)
                   }
                   placeholder="Tu nombre"
-                  className="w-full px-4 py-3 rounded-xl border border-line/60 bg-bg font-body text-sm focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/10 transition-all"
+                  className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-line/60 bg-bg font-body text-sm focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/10 transition-all"
                 />
               </div>
 
               {/* Email */}
               <div>
-                <label className="font-body text-xs text-ink-soft/70 uppercase tracking-wider mb-1.5 block">
+                <label className="sr-only sm:not-sr-only sm:font-body sm:text-xs sm:text-ink-soft/70 sm:uppercase sm:tracking-wider sm:mb-1.5 sm:block">
                   Email
                 </label>
 
@@ -289,24 +294,24 @@ export default function Contact() {
                     setEmail(e.target.value)
                   }
                   placeholder="tu@email.com"
-                  className="w-full px-4 py-3 rounded-xl border border-line/60 bg-bg font-body text-sm focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/10 transition-all"
+                  className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-line/60 bg-bg font-body text-sm focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/10 transition-all"
                 />
               </div>
 
               {/* Mensaje */}
               <div>
-                <label className="font-body text-xs text-ink-soft/70 uppercase tracking-wider mb-1.5 block">
+                <label className="sr-only sm:not-sr-only sm:font-body sm:text-xs sm:text-ink-soft/70 sm:uppercase sm:tracking-wider sm:mb-1.5 sm:block">
                   Mensaje
                 </label>
 
                 <textarea
-                  rows={4}
+                  rows={3}
                   value={message}
                   onChange={(e) =>
                     setMessage(e.target.value)
                   }
                   placeholder="¿En qué te podemos ayudar?"
-                  className="w-full px-4 py-3 rounded-xl border border-line/60 bg-bg font-body text-sm resize-none focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/10 transition-all"
+                  className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-line/60 bg-bg font-body text-sm resize-none focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/10 transition-all"
                 />
               </div>
 
@@ -314,7 +319,7 @@ export default function Contact() {
               <button
                 type="submit"
                 disabled={loading}
-                className="btn-primary w-full justify-center disabled:opacity-40"
+                className="btn-primary w-full justify-center !py-3 sm:!py-4 disabled:opacity-40"
               >
                 {loading
                   ? "Enviando..."
@@ -325,7 +330,7 @@ export default function Contact() {
                 También puedes escribirnos por{" "}
 
                 <a
-                  href={`https://wa.me/${WA_NUMBER}`}
+                  href={whatsappLink()}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[#25D366] hover:underline"

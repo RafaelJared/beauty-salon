@@ -120,34 +120,48 @@ export default function Gallery() {
 
         {/* Grid */}
         {!loading && (
-          <div className="grid grid-cols-3 gap-3 sm:gap-4">
+          // Móvil: tarjetas deslizables horizontalmente · Escritorio: 3 tarjetas en fila
+          <div className="-mx-5 px-5 sm:mx-0 sm:px-0 flex sm:grid sm:grid-cols-3 gap-4 sm:gap-6 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-4 sm:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {posts.map((post, i) => (
               <motion.a
                 key={post.id}
                 href={post.permalink}
                 target="_blank"
                 rel="noopener noreferrer"
-                initial={{ opacity: 0, scale: 0.95 }}
-                whileInView={{ opacity: 1, scale: 1 }}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: i * 0.06 }}
-                className="group relative aspect-square rounded-2xl sm:rounded-3xl overflow-hidden block img-zoom"
+                transition={{ duration: 0.55, delay: i * 0.1 }}
+                className="group snap-center shrink-0 w-[78%] sm:w-auto bg-white rounded-3xl p-3 shadow-card border border-line/50 hover:shadow-strong hover:-translate-y-1 transition-all duration-300 flex flex-col"
               >
-                {post.media_url ? (
-                  <Image
-                    src={post.media_url}
-                    alt={post.caption ?? "Foto del salón"}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 640px) 50vw, 33vw"
-                  />
-                ) : (
-                  <div className={`w-full h-full bg-gradient-to-br ${gradients[i % gradients.length]} flex items-center justify-center`}>
-                    <span className="font-display text-gold/50 italic text-sm">{i + 1}</span>
-                  </div>
-                )}
-                <div className="absolute inset-0 bg-ink/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                  <ExternalLink size={20} className="text-white" />
+                <div className="relative aspect-[4/5] rounded-2xl overflow-hidden img-zoom">
+                  {post.media_url ? (
+                    <Image
+                      src={post.media_url}
+                      alt={post.caption || "Foto del salón"}
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 640px) 80vw, 33vw"
+                    />
+                  ) : (
+                    <div className={`w-full h-full bg-gradient-to-br ${gradients[i % gradients.length]} flex items-center justify-center`}>
+                      <span className="font-display text-gold/50 italic text-sm">{i + 1}</span>
+                    </div>
+                  )}
+                  {post.media_type === "VIDEO" && (
+                    <span className="absolute top-3 left-3 bg-ink/70 text-white text-[0.6rem] font-body font-medium tracking-widest uppercase px-2.5 py-1 rounded-full">
+                      Video
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-start gap-3 px-2 pt-4 pb-2">
+                  <p className="flex-1 min-w-0 font-body text-sm text-ink-soft leading-snug line-clamp-2">
+                    {post.caption || "Trabajo del salón"}
+                  </p>
+                  <span className="shrink-0 w-8 h-8 rounded-full border border-line flex items-center justify-center text-gold-deep group-hover:bg-gold group-hover:border-gold group-hover:text-white transition-colors">
+                    <ExternalLink size={14} />
+                  </span>
                 </div>
               </motion.a>
             ))}
@@ -164,13 +178,13 @@ export default function Gallery() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mt-10"
+          className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4"
         >
           <a
             href={`https://instagram.com/${IG_HANDLE.replace("@", "")}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-outline inline-flex items-center gap-2"
+            className="btn-outline inline-flex items-center justify-center gap-2 w-full sm:w-auto"
           >
             <Instagram size={16} />
             Ver más en Instagram

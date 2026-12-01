@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { whatsappLink } from "@/lib/whatsapp";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -9,8 +10,8 @@ export function buildWhatsAppLink(
   phone: string,
   message: string
 ): string {
-  const clean = phone.replace(/\D/g, "");
-  return `https://wa.me/${clean}?text=${encodeURIComponent(message)}`;
+  // api.whatsapp.com conserva los emojis (wa.me los convierte en "�")
+  return whatsappLink(message, phone);
 }
 
 export function formatDate(dateStr: string): string {

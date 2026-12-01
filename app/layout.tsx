@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
 import WhatsAppFloat from "@/components/ui/WhatsAppFloat";
+import MapFloat from "@/components/ui/MapFloat";
 import Navbar from "@/components/sections/Navbar";
 import Footer from "@/components/sections/Footer";
 
@@ -80,6 +81,8 @@ export default function RootLayout({
 
         <Footer />
 
+        <MapFloat />
+
         <WhatsAppFloat />
 
         <Toaster
@@ -87,18 +90,18 @@ export default function RootLayout({
           toastOptions={{
             style: {
               background: "#fff",
-              color: "#2b2622",
+              color: "#54483E",
               fontFamily: "var(--font-inter)",
               fontSize: "14px",
               borderRadius: "50px",
-              border: "1px solid #e2d8cc",
+              border: "1px solid #E2D3BF",
               padding: "12px 20px",
-              boxShadow: "0 8px 40px rgba(52,42,32,0.15)",
+              boxShadow: "0 8px 40px rgba(84,72,62,0.15)",
             },
 
             success: {
               iconTheme: {
-                primary: "#b08d57",
+                primary: "#B99B7D",
                 secondary: "#fff",
               },
             },

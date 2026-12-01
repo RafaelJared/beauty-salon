@@ -3,14 +3,14 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { MessageCircle, X } from "lucide-react";
 import { useState } from "react";
+import { whatsappLink } from "@/lib/whatsapp";
 
-const WA_NUMBER  = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "50369741855";
 const WA_MESSAGE = process.env.NEXT_PUBLIC_WHATSAPP_MESSAGE
   ?? "Hola! Me gustaría reservar una cita 💅";
 
 export default function WhatsAppFloat() {
   const [showTooltip, setShowTooltip] = useState(false);
-  const waLink = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(WA_MESSAGE)}`;
+  const waLink = whatsappLink(WA_MESSAGE);
 
   return (
     <div className="whatsapp-float">

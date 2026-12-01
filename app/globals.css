@@ -11,15 +11,15 @@
   --font-cormorant: 'Cormorant Garamond', serif;
   --font-inter: 'Inter', sans-serif;
 
-  --color-bg:        #f7f3ee;
-  --color-bg-alt:    #efe8df;
-  --color-ink:       #2b2622;
-  --color-ink-soft:  #6b6259;
-  --color-line:      #e2d8cc;
-  --color-gold:      #b08d57;
-  --color-gold-deep: #8a6d3f;
-  --color-rose:      #c9a9a1;
-  --color-white:     #fffdfb;
+  --color-bg:        #FAF7F2;
+  --color-bg-alt:    #EDE2D3;
+  --color-ink:       #54483E;
+  --color-ink-soft:  #76675A;
+  --color-line:      #E2D3BF;
+  --color-gold:      #B99B7D;
+  --color-gold-deep: #806749;
+  --color-rose:      #D8C2A8;
+  --color-white:     #FFFFFF;
 }
 
 /* ─────────────────────────────────────────
@@ -164,7 +164,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background-color: var(--color-gold);
+  background-color: var(--color-gold-deep);
   color: white;
   padding: 1rem 30px;
   font-family: var(--font-inter);
@@ -176,7 +176,7 @@ body {
   cursor: pointer;
 }
 .btn-gold:hover {
-  background-color: var(--color-gold-deep);
+  background-color: var(--color-ink);
   transform: translateY(-0.125rem);
 }
 
@@ -318,4 +318,64 @@ body {
 .whatsapp-float:hover {
   transform: scale(1.1);
   filter: drop-shadow(0 6px 28px rgba(37, 211, 102, 0.5));
+}
+
+/* ── Botón destacado "Agendar Cita": dorado, con brillo y pulso ── */
+.btn-agendar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-inter);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #fff;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #B99B7D 0%, #967A5E 50%, #6E5843 100%);
+  box-shadow: 0 6px 22px -6px rgba(185, 155, 125, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  animation: agendarPulse 2.4s ease-out infinite;
+}
+.btn-agendar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: agendarShine 3.2s ease-in-out infinite;
+}
+.btn-agendar:hover {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 10px 30px -6px rgba(185, 155, 125, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.btn-agendar:active {
+  transform: scale(0.97);
+}
+@keyframes agendarPulse {
+  0%   { box-shadow: 0 6px 22px -6px rgba(185,155,125,.75), 0 0 0 0 rgba(185,155,125,.55); }
+  70%  { box-shadow: 0 6px 22px -6px rgba(185,155,125,.75), 0 0 0 12px rgba(185,155,125,0); }
+  100% { box-shadow: 0 6px 22px -6px rgba(185,155,125,.75), 0 0 0 0 rgba(185,155,125,0); }
+}
+@keyframes agendarShine {
+  0%, 55% { transform: translateX(-120%); }
+  100%    { transform: translateX(120%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-agendar, .btn-agendar::after { animation: none; }
+}
+
+/* ── Barra de confianza en móvil: desplazamiento continuo ── */
+.trust-marquee {
+  animation: trustMarquee 50s linear infinite;
+}
+@keyframes trustMarquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trust-marquee { animation: none; }
 }

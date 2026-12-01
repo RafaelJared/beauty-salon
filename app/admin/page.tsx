@@ -7,6 +7,7 @@ import {
   RefreshCw, LogOut, Eye
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { whatsappLink } from "@/lib/whatsapp";
 
 type Appointment = {
   id: string;
@@ -145,7 +146,7 @@ export default function AdminPage() {
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`px-5 py-2 rounded-full font-body text-sm transition-all ${
-                activeTab === tab ? "bg-gold text-white" : "bg-white text-ink-soft border border-line/40 hover:border-rose"
+                activeTab === tab ? "bg-gold-deep text-white" : "bg-white text-ink-soft border border-line/40 hover:border-rose"
               }`}
             >
               {tab === "appointments" ? "Citas" : "Servicios"}
@@ -185,7 +186,7 @@ export default function AdminPage() {
                         <td className="px-4 py-3 font-body text-ink-soft text-xs">{a.date}</td>
                         <td className="px-4 py-3 font-body text-ink-soft text-xs">{a.time}</td>
                         <td className="px-4 py-3">
-                          <a href={`https://wa.me/${a.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer"
+                          <a href={whatsappLink(undefined, a.phone)} target="_blank" rel="noopener noreferrer"
                             className="font-body text-xs text-[#25D366] hover:underline"
                           >{a.phone}</a>
                         </td>
