@@ -1,44 +1,61 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { getServiceSupabase } from "@/lib/security/supabaseServer";
+import { jsonError, readJson, requireAdmin, securityLog } from "@/lib/security/request";
+import { cleanText, optionalText } from "@/lib/security/validate";
 
-function getSupabase() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return null;
-  return createClient(url, key);
-}
+export const dynamic = "force-dynamic";
 
+/** Servicios activos (público) */
 export async function GET() {
-  const supabase = getSupabase();
-  if (!supabase) {
-    return NextResponse.json({ services: [] });
+  const supabase = getServiceSupabase();
+  if (!supabase) return NextResponse.json({ services: [] });
+
+  try {
+    const { data, error } = await supabase
+      .from("services")
+      .select("id, name, description, price, duration, popular, sort_order")
+      .eq("active", true)
+      .order("sort_order");
+    if (error) throw error;
+    return NextResponse.json({ services: data });
+  } catch (e) {
+    console.error("services GET failed:", e instanceof Error ? e.name : "unknown");
+    return jsonError("No se pudieron cargar los servicios", 500);
   }
-
-  const { data, error } = await supabase
-    .from("services")
-    .select("*")
-    .eq("active", true)
-    .order("sort_order");
-
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ services: data });
 }
 
+/** Agregar servicio: SOLO administrador */
 export async function POST(req: NextRequest) {
-  const supabase = getSupabase();
-  if (!supabase) {
-    return NextResponse.json({ error: "Supabase not configured" }, { status: 503 });
+  const denied = requireAdmin(req);
+  if (denied) return denied;
+
+  const body = await readJson(req, 4_000);
+  const name = cleanText(body?.name, 80);
+  const description = optionalText(body?.description, 500);
+  const price = optionalText(body?.price, 40);
+  const duration = optionalText(body?.duration, 40);
+  const popular = body?.popular === true;
+  const sortOrder = Number.isInteger(body?.sort_order) ? Math.min(Math.max(body!.sort_order as number, 0), 9999) : 99;
+
+  if (!name || description === null || price === null || duration === null) {
+    return jsonError("Datos inválidos", 400);
   }
 
-  const body = await req.json();
-  const { name, description, price, duration, popular, sort_order } = body;
+  const supabase = getServiceSupabase();
+  if (!supabase) return jsonError("Servicio no disponible", 503);
 
-  const { data, error } = await supabase
-    .from("services")
-    .insert([{ name, description, price, duration, popular, sort_order, active: true }])
-    .select()
-    .single();
+  try {
+    const { data, error } = await supabase
+      .from("services")
+      .insert([{ name, description, price, duration, popular, sort_order: sortOrder, active: true }])
+      .select("id, name")
+      .single();
+    if (error) throw error;
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ service: data });
+    securityLog("admin_create_service", req, { serviceId: data?.id });
+    return NextResponse.json({ service: data }, { status: 201 });
+  } catch (e) {
+    console.error("services POST failed:", e instanceof Error ? e.name : "unknown");
+    return jsonError("No se pudo agregar el servicio", 500);
+  }
 }

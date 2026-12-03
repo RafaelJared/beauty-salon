@@ -2,14 +2,13 @@
   "name": "beauty-salon",
   "version": "0.1.0",
   "private": true,
-"scripts": {
-  "dev": "next dev",
-  "build": "next build",
-  "start": "next start",
-  "lint": "next lint"
-},
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
   "dependencies": {
-    "@supabase/ssr": "^0.4.0",
     "@supabase/supabase-js": "^2.44.4",
     "clsx": "^2.1.1",
     "date-fns": "^3.6.0",
@@ -19,7 +18,6 @@
     "react": "^18",
     "react-day-picker": "^8.10.1",
     "react-dom": "^18",
-    "react-hook-form": "^7.52.1",
     "react-hot-toast": "^2.4.1",
     "tailwind-merge": "^2.4.0"
   },

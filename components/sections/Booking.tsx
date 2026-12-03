@@ -88,10 +88,10 @@ export default function Booking({ initialService }: { initialService?: string } 
       `✂️ *Servicio:* ${selectedService}\n` +
       `📅 *Fecha:* ${fechaFormato}\n` +
       `🕐 *Hora:* ${selectedTime}\n` +
-      `👤 *Nombre:* ${name}\n` +
-      `📱 *Teléfono:* ${phone}\n\n` +
+      `👤 *Nombre:* ${name.trim().slice(0, 80)}\n` +
+      `📱 *Teléfono:* ${phone.trim().slice(0, 20)}\n\n` +
       `¿Está disponible ese horario?`;
-    window.open(whatsappLink(mensaje), "_blank");
+    window.open(whatsappLink(mensaje), "_blank", "noopener,noreferrer");
     setDone(true);
   }, [name, phone, selectedService, selectedDate, selectedTime]);
 
@@ -258,6 +258,7 @@ export default function Booking({ initialService }: { initialService?: string } 
                     type="text"
                     autoComplete="off"
                     placeholder="Tu nombre completo"
+                    maxLength={80}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     className="w-full pl-10 pr-4 py-3.5 rounded-2xl border border-line/60 bg-bg font-body text-sm text-ink placeholder:text-ink-soft/50 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/10 transition-all"
@@ -270,6 +271,7 @@ export default function Booking({ initialService }: { initialService?: string } 
                     inputMode="tel"
                     autoComplete="tel"
                     placeholder="Tu número de WhatsApp (ej. 7974-1855)"
+                    maxLength={20}
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     className="w-full pl-10 pr-4 py-3.5 rounded-2xl border border-line/60 bg-bg font-body text-sm text-ink placeholder:text-ink-soft/50 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/10 transition-all"

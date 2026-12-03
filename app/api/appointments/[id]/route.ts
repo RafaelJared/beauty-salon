@@ -1,32 +1,44 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { getServiceSupabase } from "@/lib/security/supabaseServer";
+import { jsonError, readJson, requireAdmin, securityLog } from "@/lib/security/request";
+import { isStatus, isUuid } from "@/lib/security/validate";
 
-function getSupabase() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return null;
-  return createClient(url, key);
-}
+export const dynamic = "force-dynamic";
 
+/** Cambiar el estado de una cita: SOLO administrador */
 export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const supabase = getSupabase();
-  if (!supabase) {
-    return NextResponse.json({ error: "Supabase not configured" }, { status: 503 });
-  }
+  const denied = requireAdmin(req);
+  if (denied) return denied;
 
   const { id } = await params;
-  const { status } = await req.json();
+  if (!isUuid(id)) return jsonError("Cita no encontrada", 404);
 
-  const { data, error } = await supabase
-    .from("appointments")
-    .update({ status })
-    .eq("id", id)
-    .select()
-    .single();
+  const body = await readJson(req, 500);
+  const status = body?.status;
+  if (!isStatus(status) || status === "pending") {
+    return jsonError("Estado inválido", 400);
+  }
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ appointment: data });
+  const supabase = getServiceSupabase();
+  if (!supabase) return jsonError("Servicio no disponible", 503);
+
+  try {
+    const { data, error } = await supabase
+      .from("appointments")
+      .update({ status })
+      .eq("id", id)
+      .select("id, status")
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) return jsonError("Cita no encontrada", 404);
+
+    securityLog("admin_update_appointment", req, { appointmentId: id, status });
+    return NextResponse.json({ appointment: data });
+  } catch (e) {
+    console.error("appointments PATCH failed:", e instanceof Error ? e.name : "unknown");
+    return jsonError("No se pudo actualizar la cita", 500);
+  }
 }

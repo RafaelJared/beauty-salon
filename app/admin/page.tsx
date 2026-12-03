@@ -20,9 +20,6 @@ type Appointment = {
   created_at: string;
 };
 
-// Simple PIN auth (change this in production!)
-const ADMIN_PIN = "1234";
-
 export default function AdminPage() {
   const [authed, setAuthed]             = useState(false);
   const [pin, setPin]                   = useState("");
@@ -35,17 +32,66 @@ export default function AdminPage() {
     name: "", description: "", price: "", duration: "", popular: false,
   });
 
-  const handleLogin = () => {
-    if (pin === ADMIN_PIN) { setAuthed(true); fetchAppointments(); }
-    else toast.error("PIN incorrecto");
+  const [checking, setChecking]         = useState(true);
+  const [loggingIn, setLoggingIn]       = useState(false);
+
+  // La sesión la valida el servidor (cookie HttpOnly firmada); aquí solo se consulta
+  useEffect(() => {
+    fetch("/api/admin/session", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => { if (d.authenticated) { setAuthed(true); fetchAppointments(); } })
+      .catch(() => {})
+      .finally(() => setChecking(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleLogin = async () => {
+    if (!pin || loggingIn) return;
+    setLoggingIn(true);
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: pin }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) { setPin(""); setAuthed(true); fetchAppointments(); }
+      else toast.error(data.error ?? "No se pudo iniciar sesión");
+    } finally {
+      setLoggingIn(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await fetch("/api/admin/logout", { method: "POST" }).catch(() => {});
+    setAuthed(false);
+    setAppointments([]);
+  };
+
+  // Si la sesión expiró, el servidor responde 401 y se vuelve al acceso
+  const handleUnauthorized = (res: Response) => {
+    if (res.status === 401) {
+      setAuthed(false);
+      setAppointments([]);
+      toast.error("Tu sesión expiró. Vuelve a ingresar.");
+      return true;
+    }
+    return false;
   };
 
   const fetchAppointments = async () => {
     setLoading(true);
-    const res  = await fetch("/api/appointments");
-    const data = await res.json();
-    setAppointments(data.appointments ?? []);
-    setLoading(false);
+    try {
+      const res  = await fetch("/api/appointments", { cache: "no-store" });
+      if (handleUnauthorized(res)) return;
+      const data = await res.json();
+      if (!res.ok) toast.error(data.error ?? "No se pudieron cargar las citas");
+      setAppointments(data.appointments ?? []);
+    } catch {
+      toast.error("No se pudieron cargar las citas");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const updateStatus = async (id: string, status: "confirmed" | "cancelled") => {
@@ -54,6 +100,7 @@ export default function AdminPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status }),
     });
+    if (handleUnauthorized(res)) return;
     if (res.ok) {
       setAppointments((prev) =>
         prev.map((a) => (a.id === id ? { ...a, status } : a))
@@ -68,6 +115,7 @@ export default function AdminPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...newService, sort_order: 99 }),
     });
+    if (handleUnauthorized(res)) return;
     if (res.ok) {
       toast.success("Servicio agregado ✨");
       setNewService({ name: "", description: "", price: "", duration: "", popular: false });
@@ -81,22 +129,32 @@ export default function AdminPage() {
     : s === "cancelled" ? "bg-red-100 text-red-700"
     : "bg-amber-100 text-amber-700";
 
+  if (checking) {
+    return (
+      <div className="min-h-screen bg-bg flex items-center justify-center">
+        <RefreshCw size={18} className="animate-spin text-gold" />
+      </div>
+    );
+  }
+
   if (!authed) {
     return (
       <div className="min-h-screen bg-bg flex items-center justify-center p-5">
         <div className="bg-white rounded-4xl shadow-card border border-line/40 p-10 w-full max-w-sm text-center">
           <h1 className="font-display text-3xl text-ink mb-2">Admin</h1>
-          <p className="font-body text-sm text-ink-soft mb-8">Ingresa tu PIN de administrador</p>
+          <p className="font-body text-sm text-ink-soft mb-8">Ingresa tu contraseña de administrador</p>
           <input
             type="password"
             value={pin}
             onChange={(e) => setPin(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleLogin()}
             placeholder="••••"
+            autoComplete="current-password"
+            maxLength={256}
             className="w-full text-center px-4 py-3 rounded-xl border border-line/60 font-body text-xl tracking-widest mb-4 focus:outline-none focus:border-gold"
           />
-          <button onClick={handleLogin} className="btn-primary w-full justify-center">
-            Entrar
+          <button onClick={handleLogin} disabled={loggingIn} className="btn-primary w-full justify-center disabled:opacity-50">
+            {loggingIn ? "Verificando..." : "Entrar"}
           </button>
         </div>
       </div>
@@ -115,7 +173,7 @@ export default function AdminPage() {
             <button onClick={fetchAppointments} className="p-2 rounded-full bg-white border border-line/40 text-ink-soft hover:text-gold transition-colors">
               <RefreshCw size={16} />
             </button>
-            <button onClick={() => setAuthed(false)} className="p-2 rounded-full bg-white border border-line/40 text-ink-soft hover:text-red-500 transition-colors">
+            <button onClick={handleLogout} className="p-2 rounded-full bg-white border border-line/40 text-ink-soft hover:text-red-500 transition-colors">
               <LogOut size={16} />
             </button>
           </div>
@@ -228,6 +286,7 @@ export default function AdminPage() {
                   key={field}
                   value={(newService as any)[field]}
                   onChange={(e) => setNewService({ ...newService, [field]: e.target.value })}
+                  maxLength={field === "description" ? 500 : field === "name" ? 80 : 40}
                   placeholder={field === "name" ? "Nombre" : field === "description" ? "Descripción" : field === "price" ? "Precio (ej: Desde $30)" : "Duración (ej: 1 hora)"}
                   className="px-4 py-3 rounded-xl border border-line/60 font-body text-sm focus:outline-none focus:border-gold transition-all"
                 />

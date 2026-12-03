@@ -56,15 +56,23 @@ export default function Contact() {
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!name || !email || !message) {
+    const cleanName = name.trim().slice(0, 80);
+    const cleanEmail = email.trim().slice(0, 120);
+    const cleanMessage = message.trim().slice(0, 1000);
+
+    if (!cleanName || !cleanEmail || !cleanMessage) {
       toast.error("Completa todos los campos.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      toast.error("Escribe un email válido.");
       return;
     }
 
     setLoading(true);
 
     const whatsappUrl = whatsappLink(
-      `Hola! Soy *${name}* (${email}).\n\n${message}`
+      `Hola! Soy *${cleanName}* (${cleanEmail}).\n\n${cleanMessage}`
     );
 
     window.open(whatsappUrl, "_blank", "noopener,noreferrer");
@@ -277,6 +285,8 @@ export default function Contact() {
                     setName(e.target.value)
                   }
                   placeholder="Tu nombre"
+                  maxLength={80}
+                  autoComplete="name"
                   className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-line/60 bg-bg font-body text-sm focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/10 transition-all"
                 />
               </div>
@@ -294,6 +304,8 @@ export default function Contact() {
                     setEmail(e.target.value)
                   }
                   placeholder="tu@email.com"
+                  maxLength={120}
+                  autoComplete="email"
                   className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-line/60 bg-bg font-body text-sm focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/10 transition-all"
                 />
               </div>
@@ -311,6 +323,7 @@ export default function Contact() {
                     setMessage(e.target.value)
                   }
                   placeholder="¿En qué te podemos ayudar?"
+                  maxLength={1000}
                   className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-line/60 bg-bg font-body text-sm resize-none focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/10 transition-all"
                 />
               </div>
