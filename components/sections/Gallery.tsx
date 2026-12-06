@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { Instagram, ExternalLink, RefreshCw } from "lucide-react";
+import { safeHttpsUrl } from "@/lib/security/validate";
 
 const BEHOLD_URL = "https://feeds.behold.so/0lTclGfHHy2VoS0DYerg";
 
@@ -25,6 +26,8 @@ const FALLBACK: IgPost[] = Array.from({ length: 3 }, (_, i) => ({
 }));
 
 const IG_HANDLE = "@aure_beautylounge";
+const IG_PROFILE = "https://www.instagram.com/aure_beautylounge/";
+const MEDIA_HOSTS = ["cdninstagram.com", "fbcdn.net", "behold.pictures"];
 
 export default function Gallery() {
   const [posts, setPosts]     = useState<IgPost[]>(FALLBACK);
@@ -37,13 +40,15 @@ export default function Gallery() {
       .then((data) => {
         const raw = data?.posts ?? [];
         if (raw.length) {
-          const mapped: IgPost[] = raw.slice(0, 3).map((p: any) => ({
-            id:           p.id,
-            media_url:    p.mediaType === "VIDEO" ? p.thumbnailUrl : p.mediaUrl,
-            permalink:    p.permalink,
-            caption:      p.prunedCaption ?? "",
-            media_type:   p.mediaType,
-            thumbnail_url: p.thumbnailUrl,
+          // El feed es externo: solo se aceptan enlaces https a Instagram
+          // e imágenes https de sus CDNs (evita enlaces javascript: o a otros sitios)
+          const mapped: IgPost[] = raw.slice(0, 3).map((p: any, i: number) => ({
+            id:           String(p.id ?? i),
+            media_url:    safeHttpsUrl(p.mediaType === "VIDEO" ? p.thumbnailUrl : p.mediaUrl, MEDIA_HOSTS) ?? "",
+            permalink:    safeHttpsUrl(p.permalink, ["instagram.com"]) ?? IG_PROFILE,
+            caption:      typeof p.prunedCaption === "string" ? p.prunedCaption.slice(0, 300) : "",
+            media_type:   p.mediaType === "VIDEO" ? "VIDEO" : "IMAGE",
+            thumbnail_url: safeHttpsUrl(p.thumbnailUrl, MEDIA_HOSTS) ?? undefined,
           }));
           setPosts(mapped);
         }

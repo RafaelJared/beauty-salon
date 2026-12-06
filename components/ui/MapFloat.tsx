@@ -11,7 +11,7 @@ import { MapPin } from "lucide-react";
  */
 export default function MapFloat() {
   const pathname = usePathname();
-  if (pathname === "/ubicacion" || pathname?.startsWith("/admin")) return null;
+  if (pathname === "/ubicacion") return null;
 
   return (
     <motion.div
