@@ -14,7 +14,7 @@
     "framer-motion": "^11.3.8",
     "lucide-react": "^0.408.0",
     "next": "^16.2.6",
-    "react": "^18",
+    "react": "^19",
     "react-day-picker": "^8.10.1",
     "react-dom": "^18",
     "react-hot-toast": "^2.4.1",
@@ -22,7 +22,7 @@
   },
   "devDependencies": {
     "@types/node": "^20",
-    "@types/react": "^18",
+    "@types/react": "^19",
     "@types/react-dom": "^18",
     "autoprefixer": "^10.0.1",
     "eslint": "^8",
