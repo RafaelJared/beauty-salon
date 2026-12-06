@@ -2,7 +2,6 @@
 
 import { createHash } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { isAdminRequest } from "./auth";
 
 /** IP del cliente (Vercel la entrega en x-forwarded-for / x-real-ip) */
 export function clientIp(req: NextRequest): string {
@@ -46,22 +45,6 @@ export function securityLog(event: string, req: NextRequest, details: Record<str
 
 export const jsonError = (message: string, status: number, headers?: HeadersInit) =>
   NextResponse.json({ error: message }, { status, headers });
-
-/**
- * Exige sesión de administrador. Para métodos que modifican datos también
- * exige el mismo origen. Devuelve una respuesta de error o null si está permitido.
- */
-export function requireAdmin(req: NextRequest): NextResponse | null {
-  if (!isAdminRequest(req)) {
-    securityLog("admin_access_denied", req, { method: req.method });
-    return jsonError("No autorizado", 401);
-  }
-  if (req.method !== "GET" && req.method !== "HEAD" && !isSameOrigin(req)) {
-    securityLog("csrf_origin_rejected", req, { method: req.method });
-    return jsonError("Origen no permitido", 403);
-  }
-  return null;
-}
 
 /** Lee el cuerpo JSON con límite de tamaño; devuelve null si no es válido */
 export async function readJson(req: NextRequest, maxBytes = 10_000): Promise<Record<string, unknown> | null> {

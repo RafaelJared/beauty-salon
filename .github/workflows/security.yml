@@ -1,5 +1,5 @@
-# Controles de seguridad en cada cambio: tipos, compilación y dependencias
-# vulnerables. No necesita secretos: la compilación usa valores vacíos.
+# Controles en cada cambio: tipos, compilación, pruebas del motor de agenda
+# (PostgreSQL real en memoria) y dependencias vulnerables. No usa secretos.
 name: Seguridad
 
 on:
@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  sitio:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,6 +24,28 @@ jobs:
       - run: npm ci
       - name: Revisión de tipos
         run: npx tsc --noEmit
+      - name: Dependencias con vulnerabilidades conocidas (altas o críticas)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Compilación
+        run: npm run build
+
+  agenda:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: agenda
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: agenda/package-lock.json
+      - run: npm ci
+      - name: Revisión de tipos
+        run: npx tsc --noEmit
+      - name: Pruebas del motor de agenda (migraciones + reglas de reserva)
+        run: node --test tests/engine.test.mjs
       - name: Dependencias con vulnerabilidades conocidas (altas o críticas)
         run: npm audit --omit=dev --audit-level=high
       - name: Compilación

@@ -4,8 +4,22 @@
     {
       "name": "beauty-salon-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 3000
+    },
+    {
+      "name": "agenda-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "agenda",
+        "run",
+        "dev"
+      ],
+      "port": 3200
     }
   ]
 }

@@ -1,5 +1,10 @@
 # Privacidad y datos personales — AURÉ Beauty Lounge
 
+> **Actualización (agenda en línea):** con la agenda activa, las reservas **sí se guardan**
+> en la base de datos (Supabase): nombre, teléfono, servicio, fecha, hora, profesional y,
+> si la clienta lo acepta con la casilla, su consentimiento para avisos por WhatsApp
+> (con fecha). Los avisos solo se envían con ese consentimiento. Ver docs/AGENDA.md.
+
 > **Estado: borrador técnico para revisión legal.** Este documento describe qué
 > datos maneja el sitio según su código al 3 de diciembre de 2026. **No es una
 > opinión jurídica** ni certifica el cumplimiento de ninguna ley. Antes de

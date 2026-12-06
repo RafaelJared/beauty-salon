@@ -1,5 +1,11 @@
 # Informe de seguridad — AURÉ Beauty Lounge
 
+> **Actualización:** la administración pasó a la aplicación de agenda (`agenda/`).
+> El panel `/admin` y las APIs de citas del sitio se eliminaron; el sitio ya no
+> accede a la base de datos. Quedaron resueltos el límite de solicitudes global
+> (en la base), las sesiones revocables y la verificación en dos pasos.
+> Detalle y pruebas: docs/AGENDA.md.
+
 **Fecha:** 3 de diciembre de 2026 · **Rama:** `seguridad-auditoria` · **Alcance:** código del repositorio y respuestas públicas del sitio en producción.
 
 > Este informe no certifica que el sitio esté libre de vulnerabilidades. Describe
