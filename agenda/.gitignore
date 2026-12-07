@@ -6,3 +6,6 @@ next-env.d.ts
 .env*.local
 .env
 .local-db/
+
+# Secretos de producción generados localmente (nunca subir)
+/SECRETOS-PRODUCCION.txt
