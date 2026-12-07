@@ -101,7 +101,6 @@ Duraciones predeterminadas iniciales: solo los servicios de duración fija (Seca
 | `AGENDA_API_SECRET` | Secreto compartido con el sitio (mín. 32 caracteres, aleatorio) |
 | `TOTP_ENCRYPTION_KEY` | 32 bytes en base64 para cifrar la verificación en dos pasos |
 | `CRON_SECRET` | Protege el proceso de avisos |
-| `PUBLIC_SITE_URL` | `https://aurebeautylounge.sivariasv.com` |
 | `WHATSAPP_*` | Ver §10. Vacías = los avisos quedan en cola |
 
 **Proyecto del sitio en Vercel:** `AGENDA_API_URL=https://agenda.aurebeautylounge.sivariasv.com`, `AGENDA_API_SECRET` (el **mismo** valor). Ninguna variable `NEXT_PUBLIC_*` apunta a la agenda (así su dirección no llega al navegador). Las variables `ADMIN_*` de la auditoría anterior ya no se usan.
