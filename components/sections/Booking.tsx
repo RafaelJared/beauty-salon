@@ -36,20 +36,28 @@ export default function Booking({ initialService }: { initialService?: string } 
   // loading · live (reservas en línea) · whatsapp (aún no configurado) · down (sistema central sin respuesta)
   const [mode, setMode] = useState<"loading" | "live" | "whatsapp" | "down">("loading");
 
+  const [waService, setWaService] = useState(initialService);
+
   const load = useCallback(() => {
     setMode("loading");
     fetch("/api/reservas/servicios", { cache: "no-store" })
       .then(async (r) => {
         const d = await r.json().catch(() => ({}));
-        if (r.ok && Array.isArray(d.services)) { setServices(d.services); setMode("live"); }
+        if (r.ok && Array.isArray(d.services)) {
+          // Sin servicios reservables en línea (o si el elegido no lo es) se usa el formulario original por WhatsApp
+          const list: Svc[] = d.services;
+          const pre = list.find((s) => s.name === initialService);
+          setServices(list);
+          setMode(!list.some((s) => s.bookable) || (pre && !pre.bookable) ? "whatsapp" : "live");
+        }
         else if (r.status === 503 && d.configured === false) setMode("whatsapp");
         else setMode("down");
       })
       .catch(() => setMode("down"));
-  }, []);
+  }, [initialService]);
   useEffect(() => { load(); }, [load]);
 
-  if (mode === "whatsapp") return <BookingWhatsApp initialService={initialService} />;
+  if (mode === "whatsapp") return <BookingWhatsApp initialService={waService} />;
   return (
     <section id="reservar" className="py-24 lg:py-32 bg-bg">
       <div className="section-padding max-w-2xl mx-auto">
@@ -78,13 +86,13 @@ export default function Booking({ initialService }: { initialService?: string } 
           </div>
         ) : mode === "loading" || !services
           ? <div className="bg-white rounded-4xl p-10 shadow-card border border-line/40 flex items-center justify-center gap-2 text-sm text-ink-soft"><RefreshCw size={16} className="animate-spin text-gold" /> Cargando horarios…</div>
-          : <LiveBooking services={services} initialService={initialService} />}
+          : <LiveBooking services={services} initialService={initialService} onWhatsApp={(name) => { setWaService(name); setMode("whatsapp"); }} />}
       </div>
     </section>
   );
 }
 
-function LiveBooking({ services, initialService }: { services: Svc[]; initialService?: string }) {
+function LiveBooking({ services, initialService, onWhatsApp }: { services: Svc[]; initialService?: string; onWhatsApp: (name: string) => void }) {
   const pre = services.find((s) => s.name === initialService);
   const [step, setStep] = useState(pre ? (pre.bookable ? 2 : 1) : 1);
   const [svc, setSvc] = useState<Svc | null>(pre ?? null);
@@ -122,7 +130,7 @@ function LiveBooking({ services, initialService }: { services: Svc[]; initialSer
   }, [svc]);
 
   const pickService = (s: Svc) => {
-    if (!s.bookable) return;
+    if (!s.bookable) { onWhatsApp(s.name); return; }
     setSvc(s); setDate(""); setSlot(null); setError("");
     setTimeout(() => setStep(2), 200);
   };
@@ -213,19 +221,10 @@ function LiveBooking({ services, initialService }: { services: Svc[]; initialSer
               {services.map((s) => {
                 const Icon = SERVICE_ICONS[s.name];
                 const active = svc?.slug === s.slug;
-                if (!s.bookable) {
-                  return (
-                    <a key={s.slug} href={whatsappLink(`Hola! Me gustaría agendar una cita para *${s.name}* 💅`)} target="_blank" rel="noopener noreferrer"
-                      className="flex items-center justify-between gap-3 text-left px-5 py-4 rounded-2xl border-2 border-dashed border-line/70 font-body text-sm text-ink-soft hover:border-rose">
-                      <span>{s.name}<span className="block text-[0.7rem] text-gold-deep">Agéndalo por WhatsApp</span></span>
-                      <span className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center bg-[#e8f8ee] text-[#25D366]"><MessageCircle size={16} /></span>
-                    </a>
-                  );
-                }
                 return (
                   <button key={s.slug} type="button" onClick={() => pickService(s)}
                     className={`flex items-center justify-between gap-3 text-left px-5 py-4 rounded-2xl border-2 font-body text-sm transition-all duration-200 ${active ? "border-gold bg-rose/15 text-ink font-medium" : "border-line/60 text-ink-soft hover:border-rose hover:bg-rose/10"}`}>
-                    <span>{s.name}<span className="block text-[0.7rem] text-ink-soft/80">{s.price}{s.duration_minutes ? ` · ${fmtDur(s.duration_minutes)}` : ""}</span></span>
+                    <span>{s.name}</span>
                     {Icon && <span className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-colors ${active ? "bg-gold-deep text-white" : "bg-rose/25 text-gold-deep"}`}><Icon size={16} /></span>}
                   </button>
                 );
