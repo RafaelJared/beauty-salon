@@ -5,6 +5,7 @@ import { api } from "@/components/api";
 import { useMe } from "@/components/me";
 import { AppointmentModal } from "@/components/AppointmentModal";
 import { NewAppointmentModal } from "@/components/NewAppointmentModal";
+import { PendingRequests } from "@/components/RequestActions";
 import { StatusChip, toast } from "@/components/ui";
 import {
   addDays, daysInMonth, fmtDay, fmtMonth, fmtTime, label12, localDate, localMinutes, startOfMonth, startOfWeek, todayLocal, weekday,
@@ -27,6 +28,7 @@ export default function AgendaPage() {
   const [pro, setPro] = useState("");
   const [showCancelled, setShowCancelled] = useState(false);
   const [data, setData] = useState<Cal | null>(null);
+  const [pending, setPending] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
@@ -41,7 +43,11 @@ export default function AgendaPage() {
     setLoading(true);
     try {
       const q = new URLSearchParams(range); if (pro) q.set("professional", pro);
-      setData(await api<Cal>(`/api/admin/calendar?${q}`));
+      const [cal, req] = await Promise.all([
+        api<Cal>(`/api/admin/calendar?${q}`),
+        api<{ appointments: Appointment[] }>(`/api/admin/appointments?status=pending&from=${todayLocal()}`),
+      ]);
+      setData(cal); setPending(req.appointments);
     } catch (e) { toast.error((e as Error).message); } finally { setLoading(false); }
   }, [range, pro]);
   useEffect(() => { load(); }, [load]);
@@ -66,6 +72,7 @@ export default function AgendaPage() {
 
   return (
     <div className="space-y-4">
+      <PendingRequests items={pending} onOpen={setOpenId} onChanged={load} />
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="h1 mr-auto first-letter:uppercase">{title}</h1>
         <div className="flex rounded-full border border-line bg-white p-0.5 text-sm">
@@ -124,7 +131,7 @@ export default function AgendaPage() {
 function ApptBlock({ a, top, height, onOpen, compact }: { a: Appointment; top: number; height: number; onOpen: (id: string) => void; compact?: boolean }) {
   return (
     <button onClick={() => onOpen(a.id)} title={`${a.customer_name} · ${a.service}`}
-      className={`absolute left-0.5 right-0.5 overflow-hidden rounded-lg border-l-4 px-1.5 py-1 text-left text-[0.7rem] leading-tight shadow-sm transition hover:z-10 hover:shadow-card ${a.status === "cancelled" ? "opacity-50" : ""}`}
+      className={`absolute left-0.5 right-0.5 overflow-hidden rounded-lg border-l-4 px-1.5 py-1 text-left text-[0.7rem] leading-tight shadow-sm transition hover:z-10 hover:shadow-card ${a.status === "cancelled" ? "opacity-50" : a.status === "pending" ? "outline-dashed outline-2 -outline-offset-2 outline-amber-500" : ""}`}
       style={{ top, height: Math.max(height, 22), borderLeftColor: a.professional_color ?? "#B99B7D", background: `${a.professional_color ?? "#B99B7D"}22` }}>
       <span className="block truncate font-semibold text-ink">{a.customer_name}</span>
       {!compact && <span className="block truncate text-ink-soft">{a.service}</span>}

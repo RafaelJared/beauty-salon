@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { CalendarClock, Check, UserX, Ban, History, Bell } from "lucide-react";
 import { api, ApiError } from "./api";
 import { Field, Modal, STATUS_LABEL, StatusChip, toast } from "./ui";
+import { RequestActions } from "./RequestActions";
 import { fmtDateLong, fmtDuration, fmtTime, localDate, localMinutes, hhmm, fromLocal } from "./time";
 import type { Appointment, Professional } from "./types";
 
@@ -76,13 +77,18 @@ export function AppointmentModal({ id, isAdmin, professionals, onClose, onChange
         </div>
 
         <div className="space-y-2">
+          {mode === "view" && a.status === "pending" && (
+            <div className="space-y-2 rounded-xl bg-amber-50 p-3">
+              <p className="text-sm text-amber-900">Solicitud del sitio web: confírmala o recházala.</p>
+              <RequestActions a={a} onChanged={() => { load(); onChanged(); }} />
+            </div>
+          )}
           {mode === "view" && (
             <div className="flex flex-wrap gap-2">
               {isAdmin && editable && <button className="btn-ghost" onClick={() => setMode("reschedule")}><CalendarClock size={15} /> Reprogramar / editar</button>}
-              {editable && a.status === "pending" && isAdmin && <button className="btn-ghost" disabled={busy} onClick={() => run({ action: "status", status: "confirmed" }, "Cita confirmada")}><Check size={15} /> Confirmar</button>}
-              {a.status !== "cancelled" && a.status !== "completed" && <button className="btn-ghost" disabled={busy} onClick={() => run({ action: "status", status: "completed" }, "Marcada como completada")}><Check size={15} /> Completada</button>}
-              {a.status !== "cancelled" && a.status !== "no_show" && <button className="btn-ghost" disabled={busy} onClick={() => run({ action: "status", status: "no_show" }, "Marcada como no asistió")}><UserX size={15} /> No asistió</button>}
-              {isAdmin && editable && <button className="btn-danger" onClick={() => setMode("cancel")}><Ban size={15} /> Cancelar cita</button>}
+              {a.status !== "pending" && a.status !== "cancelled" && a.status !== "completed" && <button className="btn-ghost" disabled={busy} onClick={() => run({ action: "status", status: "completed" }, "Marcada como completada")}><Check size={15} /> Completada</button>}
+              {a.status !== "pending" && a.status !== "cancelled" && a.status !== "no_show" && <button className="btn-ghost" disabled={busy} onClick={() => run({ action: "status", status: "no_show" }, "Marcada como no asistió")}><UserX size={15} /> No asistió</button>}
+              {isAdmin && a.status === "confirmed" && <button className="btn-danger" onClick={() => setMode("cancel")}><Ban size={15} /> Cancelar cita</button>}
             </div>
           )}
 

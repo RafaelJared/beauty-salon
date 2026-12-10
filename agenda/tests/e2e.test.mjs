@@ -140,7 +140,7 @@ test("reserva completa: disponibilidad real → confirmar → bloqueo del horari
   const b = await signed("POST", "/api/v1/bookings", { service: "tinte-de-cabello", starts_at: at(day, "09:00"),
     name: "Prueba E2E", phone: "7111-2222", idempotency_key: k, whatsapp_consent: true });
   assert.equal(b.status, 201, JSON.stringify(b.data));
-  assert.equal(b.data.booking.status, "confirmed");
+  assert.equal(b.data.booking.status, "pending", "entra como solicitud");
   assert.equal(b.data.booking.ends_at, at(day, "11:30"));
   assert.match(b.data.booking.code, /^[0-9A-F]{10}$/);
 
@@ -169,8 +169,47 @@ test("dos clientas al mismo tiempo por el último lugar: solo una confirma", { s
   assert.equal(conflict, 1, "la tercera se rechaza");
   const pids = new Set();
   const cal = await admin.req("GET", `/api/admin/calendar?from=${day}&to=${day}`);
-  for (const a of cal.data.appointments.filter((x) => x.starts_at === at(day, "10:00") && x.status === "confirmed")) pids.add(a.professional_id);
+  for (const a of cal.data.appointments.filter((x) => x.starts_at === at(day, "10:00") && x.status === "pending")) pids.add(a.professional_id);
   assert.equal(pids.size, 2, "repartidas entre las dos profesionales");
+});
+
+test("solicitudes: confirmar avisa si choca; rechazar libera la hora; doble envío no la reabre", { skip }, async () => {
+  const day = nextWorkday(12, 2);
+  const book = (n, k = key()) => signed("POST", "/api/v1/bookings", { service: "corte-de-cabello", starts_at: at(day, "10:00"),
+    name: `Solicitud ${n}`, phone: `7444-000${n}`, idempotency_key: k, whatsapp_consent: true }, { clientSeed: `sol${n}` });
+  const ids = async () => (await admin.req("GET", `/api/admin/calendar?from=${day}&to=${day}`)).data.appointments;
+  const patch = (id, body) => admin.req("PATCH", `/api/admin/appointments/${id}`, body);
+  const k1 = key();
+  assert.equal((await book(1, k1)).data.booking.status, "pending");
+  const first = (await ids()).find((a) => a.customer_name === "Solicitud 1");
+  assert.equal((await admin.req("GET", `/api/admin/appointments/${first.id}`)).data.notifications.length, 0, "sin avisos antes de confirmar");
+  assert.equal((await patch(first.id, { action: "status", status: "confirmed" })).status, 400, "no se salta el aviso de choque");
+
+  // Sin choque: confirma directo y entonces programa los avisos
+  assert.equal((await patch(first.id, { action: "confirm" })).status, 200);
+  const d1 = (await admin.req("GET", `/api/admin/appointments/${first.id}`)).data;
+  assert.equal(d1.appointment.status, "confirmed");
+  assert.ok(d1.notifications.some((n) => n.kind === "confirmation"));
+  assert.equal((await patch(first.id, { action: "confirm" })).status, 409, "ya atendida");
+  assert.equal((await book(1, k1)).data.booking.status, "confirmed", "el doble envío no la vuelve pendiente");
+
+  // Segunda a la misma hora (la otra profesional): avisa antes de confirmar
+  assert.equal((await book(2)).status, 201);
+  const second = (await ids()).find((a) => a.customer_name === "Solicitud 2");
+  const warn = await patch(second.id, { action: "confirm" });
+  assert.equal(warn.status, 409);
+  assert.equal(warn.data.code, "CONFLICT");
+  assert.equal(warn.data.conflicts[0].label, "Solicitud 1");
+  assert.equal(warn.data.conflicts[0].same_professional, false);
+  assert.equal((await admin.req("GET", `/api/admin/appointments/${second.id}`)).data.appointment.status, "pending", "sigue sin confirmar");
+
+  // Cupo lleno con 2 profesionales; al rechazar vuelve a haber lugar
+  assert.equal((await book(3)).status, 409);
+  assert.equal((await patch(second.id, { action: "reject", reason: "Prueba" })).status, 200);
+  assert.equal((await patch(second.id, { action: "reject" })).status, 409);
+  assert.equal((await book(4)).status, 201);
+  const fourth = (await ids()).find((a) => a.customer_name === "Solicitud 4");
+  assert.equal((await patch(fourth.id, { action: "confirm", force: true })).status, 200, "confirmar de todos modos");
 });
 
 test("validación del servidor e inyección: datos inválidos, SQL y HTML", { skip }, async () => {

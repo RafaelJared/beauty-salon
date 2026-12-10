@@ -58,6 +58,10 @@
 | Avisos | Confirmación, recordatorio 24 h, recordatorio 2 h, cancelación y reprogramación. Cola persistente en la base, sin duplicados, reintentos con espera creciente, validación de vigencia antes de enviar, registro del resultado real. **Solo con consentimiento expreso** de la clienta. |
 | Personal | Roles **administración** y **profesional** (solo sus citas; puede marcarlas completadas o no asistió). Contraseñas scrypt, bloqueo tras 5 intentos, límite por IP, sesiones revocables, cierre de sesión efectivo, verificación en dos pasos (TOTP) opcional (obligatoria para administración si `ADMIN_MFA_REQUIRED=true`), códigos de recuperación, cierre por inactividad y registro de accesos (ver §9 bis). |
 
+### Solicitudes del sitio web
+
+Cada reserva del sitio entra como **solicitud** (estado `pending`) y aparta la hora de inmediato: cada hora tiene tantos lugares como profesionales disponibles. En el panel aparece en «Solicitudes por confirmar»; la administración o la profesional asignada la **confirma** o la **rechaza** (rechazar libera la hora). Si se cruza con otra cita o un bloqueo, el servidor responde 409 `CONFLICT` y el panel muestra una ventana de aviso antes de permitir «Confirmar de todos modos». Los avisos por WhatsApp se programan al confirmar. No requiere migración SQL.
+
 ## 4. Cambios en la base de datos
 
 Migración **`supabase/migrations/003_agenda.sql`** (no borra datos):

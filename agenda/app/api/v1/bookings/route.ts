@@ -48,10 +48,21 @@ export async function POST(req: NextRequest) {
     const svc = await serviceBySlug(slug);
     if (!svc) return jsonError("Servicio no disponible.", 404);
 
-    const [a] = await db()<Booked[]>`
-      SELECT id, booking_code, status, starts_at, ends_at, duration_minutes, price_snapshot, service, professional_id
-      FROM book_appointment(${svc.id}, ${starts}, ${name}, ${tel}, NULL, NULL, ${key}, 'web', 'cliente-web',
-                            ${mail}, NULL, FALSE, ${consent})`;
+    const a = await db().begin(async (tx) => {
+      const [r] = await tx<(Booked & { is_new: boolean })[]>`
+        SELECT id, booking_code, status, starts_at, ends_at, duration_minutes, price_snapshot, service, professional_id,
+               (created_at = NOW()) AS is_new
+        FROM book_appointment(${svc.id}, ${starts}, ${name}, ${tel}, NULL, NULL, ${key}, 'web', 'cliente-web',
+                              ${mail}, NULL, FALSE, ${consent})`;
+      // Entra como solicitud: aparta la hora y el personal la confirma o rechaza. Los avisos
+      // se programan al confirmar. (En un doble envío no es nueva: se deja como esté.)
+      if (r.is_new) {
+        await tx`UPDATE appointments SET status = 'pending' WHERE id = ${r.id}`;
+        await tx`DELETE FROM notifications WHERE appointment_id = ${r.id}`;
+        r.status = "pending";
+      }
+      return r;
+    });
     const [pro] = await db()<{ name: string }[]>`SELECT split_part(name, ' ', 1) AS name FROM professionals WHERE id = ${a.professional_id}`;
 
     auditLog("booking_created", req, { appointment: a.id, client: v.ok.client });

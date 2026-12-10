@@ -69,7 +69,7 @@ export default function Booking({ initialService }: { initialService?: string } 
             Reserva tu Cita
           </motion.h2>
           <motion.p initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 }} className="font-body text-sm text-ink-soft mt-3">
-            Elige tu horario y tu cita queda confirmada al instante 🌸
+            Elige tu horario y te confirmaremos tu cita 🌸
           </motion.p>
         </div>
         {mode === "down" ? (
@@ -173,9 +173,9 @@ function LiveBooking({ services, initialService, onWhatsApp }: { services: Svc[]
     return (
       <div className="bg-white rounded-4xl p-8 sm:p-10 shadow-card border border-line/40 text-center">
         <CheckCircle2 size={56} className="text-gold mx-auto mb-4" />
-        <h3 className="font-display text-3xl text-ink mb-2">¡Tu cita está confirmada!</h3>
+        <h3 className="font-display text-3xl text-ink mb-2">¡Recibimos tu solicitud!</h3>
         <p className="font-body text-ink-soft text-sm max-w-sm mx-auto leading-relaxed">
-          Te esperamos en AURÉ Beauty Lounge 🌸{booked.whatsapp_notifications ? " Te enviaremos la confirmación y recordatorios por WhatsApp." : ""}
+          Apartamos tu horario en AURÉ Beauty Lounge 🌸 Te escribiremos por WhatsApp para confirmarte la cita.
         </p>
         <div className="bg-rose/15 rounded-2xl p-4 text-left max-w-sm mx-auto mt-6 space-y-1.5 font-body text-sm text-ink">
           <p>✂️ <b>{booked.service}</b>{booked.price ? ` · ${booked.price}` : ""}</p>
@@ -312,7 +312,7 @@ function LiveBooking({ services, initialService, onWhatsApp }: { services: Svc[]
               <button type="button" onClick={() => setStep(3)} className="btn-outline text-xs py-2.5 px-5">Atrás</button>
               <button type="button" disabled={!name.trim() || !phoneValid || busy} onClick={confirm}
                 className="btn-agendar px-6 py-3 text-sm disabled:opacity-40 disabled:cursor-not-allowed">
-                {busy ? "Confirmando…" : "Confirmar cita"}
+                {busy ? "Enviando…" : "Enviar solicitud"}
               </button>
             </div>
           </div>

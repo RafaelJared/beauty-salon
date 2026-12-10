@@ -6,6 +6,8 @@ export type Appointment = {
   customer_id: string | null; customer_name: string; phone: string; notes: string | null; cancel_reason: string | null;
   created_at: string; legacy_date: string | null; legacy_time: string | null;
 };
+export type Conflict = { type: "appointment" | "block"; same_professional: boolean; label: string; service: string | null;
+  status: string | null; professional: string | null; starts_at: string; ends_at: string };
 export type Professional = { id: string; name: string; color: string; active: boolean };
 export type Service = {
   id: string; slug: string | null; name: string; description: string | null; price: string | null; price_amount: number | null;
