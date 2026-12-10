@@ -56,7 +56,7 @@
 | Citas | Crear manual, buscar (nombre, teléfono, código), filtrar (servicio, profesional, estado, fechas), reprogramar, cambiar duración o profesional, cancelar (libera el horario), completada, no asistió. Historial de cada cambio con autor y fecha. |
 | Clientes | Ficha única por teléfono (normalizado: «7123-4567» y «+503 7123 4567» son la misma), historial, conteo de cancelaciones e inasistencias, consentimiento de WhatsApp, notas internas, bloquear reservas en línea. |
 | Avisos | Confirmación, recordatorio 24 h, recordatorio 2 h, cancelación y reprogramación. Cola persistente en la base, sin duplicados, reintentos con espera creciente, validación de vigencia antes de enviar, registro del resultado real. **Solo con consentimiento expreso** de la clienta. |
-| Personal | Roles **administración** y **profesional** (solo sus citas; puede marcarlas completadas o no asistió). Contraseñas scrypt, bloqueo tras 5 intentos, límite por IP, sesiones revocables, cierre de sesión efectivo, verificación en dos pasos (TOTP) **obligatoria para administración**, códigos de recuperación, cierre por inactividad y registro de accesos (ver §9 bis). |
+| Personal | Roles **administración** y **profesional** (solo sus citas; puede marcarlas completadas o no asistió). Contraseñas scrypt, bloqueo tras 5 intentos, límite por IP, sesiones revocables, cierre de sesión efectivo, verificación en dos pasos (TOTP) opcional (obligatoria para administración si `ADMIN_MFA_REQUIRED=true`), códigos de recuperación, cierre por inactividad y registro de accesos (ver §9 bis). |
 
 ## 4. Cambios en la base de datos
 
@@ -101,6 +101,7 @@ Duraciones predeterminadas iniciales: solo los servicios de duración fija (Seca
 | `AGENDA_API_SECRET` | Secreto compartido con el sitio (mín. 32 caracteres, aleatorio) |
 | `TOTP_ENCRYPTION_KEY` | 32 bytes en base64 para cifrar la verificación en dos pasos |
 | `CRON_SECRET` | Protege el proceso de avisos |
+| `ADMIN_MFA_REQUIRED` | Opcional. `true` obliga a administración a usar verificación en dos pasos |
 | `WHATSAPP_*` | Ver §10. Vacías = los avisos quedan en cola |
 
 **Proyecto del sitio en Vercel:** `AGENDA_API_URL=https://agenda.aurebeautylounge.sivariasv.com`, `AGENDA_API_SECRET` (el **mismo** valor). Ninguna variable `NEXT_PUBLIC_*` apunta a la agenda (así su dirección no llega al navegador). Las variables `ADMIN_*` de la auditoría anterior ya no se usan.
@@ -130,7 +131,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 
    No toques los registros existentes del sitio público. Si Vercel pide verificar el dominio con un registro TXT `_vercel`, agrégalo también.
    **HTTPS:** Vercel emite y renueva el certificado solo en cuanto el CNAME resuelve; redirige HTTP→HTTPS. La agenda envía además HSTS. Comprueba con `curl -I https://agenda.aurebeautylounge.sivariasv.com/login` (debe responder 200 y `x-robots-tag: noindex`).
-5. **Primer administrador** (no hay usuario ni contraseña predeterminados; la base se crea sin cuentas): en tu computadora, dentro de `agenda/`, ejecuta `npm run create-admin`. Pide usuario, nombre, correo (opcional) y contraseña (oculta, mínimo 12 caracteres) y **solo imprime** un `INSERT` con el hash scrypt. Pégalo en Supabase → SQL Editor. Luego entra en `https://agenda.aurebeautylounge.sivariasv.com`: el panel **obliga** a configurar la verificación en dos pasos y muestra **una sola vez** 10 códigos de recuperación. Guárdalos en un gestor de contraseñas.
+5. **Primer administrador** (no hay usuario ni contraseña predeterminados; la base se crea sin cuentas): en tu computadora, dentro de `agenda/`, ejecuta `npm run create-admin`. Pide usuario, nombre, correo (opcional) y contraseña (oculta, mínimo 12 caracteres) y **solo imprime** un `INSERT` con el hash scrypt. Pégalo en Supabase → SQL Editor. Luego entra en `https://agenda.aurebeautylounge.sivariasv.com`: la verificación en dos pasos es opcional y se activa en «Mi cuenta» (muestra **una sola vez** 10 códigos de recuperación).
 6. **Configura:** profesionales (servicios y turnos), duraciones predeterminadas que faltan y bloqueos. Crea las cuentas del personal desde «Usuarios» (cada quien su cuenta; nunca compartidas).
 7. **Sitio:** carga `AGENDA_API_URL` y `AGENDA_API_SECRET` (variables de servidor, sin `NEXT_PUBLIC_`), y vuelve a desplegar. El formulario pasa solo al modo en línea.
 8. **Avisos programados** (cada 5 min). En Vercel Hobby los cron solo pueden ser diarios, así que usa Supabase (SQL Editor):
@@ -157,7 +158,7 @@ La dirección de la agenda **no es un mecanismo de seguridad**: aunque alguien l
 | Sin enlaces públicos | El sitio no tiene botones, menús, pie, sitemap ni código JavaScript con la dirección de la agenda. `/admin` en el sitio responde 404. |
 | Sin indexación | `robots.txt` con `Disallow: /`, cabecera `X-Robots-Tag: noindex, nofollow` y `<meta name="robots" content="noindex">` en todas las páginas de la agenda. No tiene sitemap. |
 | Inicio de sesión | Usuario **o** correo + contraseña (scrypt, mínimo 12 caracteres). Mensaje de error genérico (no revela si la cuenta existe). |
-| Verificación en dos pasos | TOTP (Google/Microsoft Authenticator). **Obligatoria para administración**: hasta activarla, la API responde 403 a todo salvo la configuración. Un administrador no puede desactivarla. El secreto se guarda cifrado (AES-256-GCM). |
+| Verificación en dos pasos | TOTP (Google/Microsoft Authenticator). **Opcional por decisión del negocio (dic 2026)**: hoy se entra solo con usuario y contraseña. Con `ADMIN_MFA_REQUIRED=true` pasa a ser obligatoria para administración: hasta activarla, la API responde 403 a todo salvo la configuración. El secreto se guarda cifrado (AES-256-GCM). |
 | Recuperación de acceso | 10 códigos de recuperación de un solo uso (se guardan con hash). Se pueden regenerar con un código vigente de la app. Si alguien pierde todo: otro administrador usa «Restablecer verificación en dos pasos» en «Usuarios»; si es el único administrador, `npm run create-admin` + SQL en Supabase. |
 | Fuerza bruta | Cuenta bloqueada 15 min tras 5 contraseñas o códigos erróneos; máximo 10 intentos por IP cada 15 min (guardado en la base, válido entre instancias). |
 | Sesiones | Cookie `__Host-agenda_session`: HttpOnly, Secure, SameSite=Strict, solo este dominio. Token aleatorio guardado con hash. Expira a las 12 h y tras **30 min sin actividad** (lo comprueba el servidor). |
@@ -175,7 +176,7 @@ Agrega una segunda barrera antes de la pantalla de inicio de sesión (correo con
 - **Excluir** (política *Bypass* o *Service Auth*) las rutas que llaman servidores, o se rompen las reservas: `/api/v1/*` (sitio → agenda, ya protegida con HMAC), `/api/cron/notifications` (Supabase pg_cron, protegida con `CRON_SECRET`) y `/api/webhooks/whatsapp` (Meta, protegida con firma).
 - Con Vercel detrás de Cloudflare, usa SSL «Full (strict)».
 
-Recomendación: no es imprescindible con verificación en dos pasos obligatoria, pero es una buena mejora si el DNS ya está o pasa a Cloudflare. No está configurado ni probado.
+Recomendación: conviene más mientras la verificación en dos pasos no sea obligatoria, sobre todo si el DNS ya está o pasa a Cloudflare. No está configurado ni probado.
 
 ## 10. Configuración pendiente de WhatsApp
 
@@ -235,7 +236,7 @@ Sin esto la agenda funciona completa, pero **no envía mensajes** (quedan en col
 | — | Firma inválida, vencida o repetida | ✔ 401 / 409 |
 | — | Fuerza bruta: bloqueo tras 5 intentos | ✔ |
 | — | Verificación en dos pasos: activar, exigir código, rechazar código falso | ✔ |
-| — | Administración sin verificación en dos pasos → 403 hasta activarla; no puede desactivarla | ✔ |
+| — | Con `ADMIN_MFA_REQUIRED=true`: administración sin verificación en dos pasos → 403 hasta activarla; no puede desactivarla | ✔ |
 | — | Entrada con correo en lugar de usuario | ✔ |
 | — | Código de recuperación sirve una sola vez | ✔ |
 | — | Sesión sin uso 31 min → cerrada y revocada en la base | ✔ |
@@ -303,7 +304,7 @@ Sin esto la agenda funciona completa, pero **no envía mensajes** (quedan en col
 | API segura entre sitio y agenda (firma, repetición, límites) | Implementado y probado |
 | Roles y permisos (administración / profesional) | Implementado y probado |
 | Contraseñas seguras, bloqueo, sesiones revocables, cookies seguras | Implementado y probado |
-| Verificación en dos pasos (obligatoria para administración) | Implementado y probado en local (códigos TOTP estándar calculados en la prueba; falta probarlo con una app autenticadora real) |
+| Verificación en dos pasos (opcional; obligatoria con `ADMIN_MFA_REQUIRED=true`) | Implementado y probado en local (códigos TOTP estándar calculados en la prueba; falta probarlo con una app autenticadora real) |
 | Códigos de recuperación de acceso | Implementado y probado en local |
 | Cierre por inactividad, revocación de sesiones, registro de accesos | Implementado y probado en local |
 | Límite de intentos por cuenta e IP | Implementado y probado en local |

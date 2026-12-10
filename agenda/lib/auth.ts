@@ -19,8 +19,10 @@ export type Staff = {
 const SESSION_HOURS = 12;          // duración máxima de una sesión
 export const IDLE_MINUTES = 30;    // se cierra sola tras 30 min sin actividad
 
-/** La verificación en dos pasos es obligatoria para administración */
-export const mfaSetupRequired = (s: Pick<Staff, "role" | "totp_enabled">) => s.role === "admin" && !s.totp_enabled;
+/** Con ADMIN_MFA_REQUIRED=true la verificación en dos pasos es obligatoria para administración.
+ *  Sin esa variable es opcional: cada quien puede activarla en «Mi cuenta». */
+export const adminMfaRequired = () => process.env.ADMIN_MFA_REQUIRED === "true";
+export const mfaSetupRequired = (s: Pick<Staff, "role" | "totp_enabled">) => adminMfaRequired() && s.role === "admin" && !s.totp_enabled;
 export const SESSION_COOKIE = process.env.NODE_ENV === "production" ? "__Host-agenda_session" : "agenda_session";
 export const cookieOptions = {
   httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict" as const, path: "/",

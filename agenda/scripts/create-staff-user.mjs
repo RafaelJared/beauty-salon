@@ -43,5 +43,4 @@ const q = (s) => `'${s.replace(/'/g, "''")}'`;
 
 console.log("\nPega esto en Supabase → SQL Editor:\n");
 console.log(`INSERT INTO staff_users (username, display_name, email, password_hash, role)\nVALUES (${q(username)}, ${q(display)}, ${email ? q(email) : "NULL"}, ${q(hash)}, 'admin');\n`);
-console.log("Al entrar por primera vez, la agenda te pedirá activar la verificación en dos pasos");
-console.log("y te mostrará 10 códigos de recuperación: guárdalos en un lugar seguro.");
+console.log("La verificación en dos pasos es opcional: se activa en «Mi cuenta».");

@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import {
-  accessLog, decryptSecret, encryptSecret, generateRecoveryCodes, newTotpSecret, requireStaff, totpAvailable, verifyPassword, verifyTotp,
+  accessLog, adminMfaRequired, decryptSecret, encryptSecret, generateRecoveryCodes, newTotpSecret, requireStaff, totpAvailable, verifyPassword, verifyTotp,
 } from "@/lib/auth";
 import { json, jsonError, readJson, serverError } from "@/lib/http";
 
@@ -44,11 +44,11 @@ export async function POST(req: NextRequest) {
   }
 }
 
-/** Desactivar (solo profesionales: para administración es obligatoria). Exige la contraseña. */
+/** Desactivar (administración: no, si ADMIN_MFA_REQUIRED=true). Exige la contraseña. */
 export async function DELETE(req: NextRequest) {
   const auth = await requireStaff(req);
   if ("error" in auth) return auth.error;
-  if (auth.staff.role === "admin") return jsonError("La verificación en dos pasos es obligatoria para administración.", 400);
+  if (adminMfaRequired() && auth.staff.role === "admin") return jsonError("La verificación en dos pasos es obligatoria para administración.", 400);
   const body = await readJson(req, 500);
   try {
     const sql = db();
