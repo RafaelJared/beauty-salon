@@ -21,7 +21,7 @@ export default function TrustBar() {
   return (
     <section className="bg-ink text-[#FAF7F2]">
       {/* Móvil: una sola línea delgada que se desliza sola */}
-      <div className="md:hidden overflow-hidden py-2.5 text-[0.72rem] [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
+      <div className="trust-mask md:hidden overflow-hidden py-2.5 text-[0.72rem] [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
         <div className="trust-marquee flex w-max gap-7 pr-7">
           {[...items, ...items].map((it, i) => (
             <Item key={`${it.label}-${i}`} {...it} />

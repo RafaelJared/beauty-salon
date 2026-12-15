@@ -35,7 +35,7 @@ export default function Navbar() {
         transition={{ duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94] }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
           scrolled
-            ? "bg-bg/85 backdrop-blur-md shadow-[0_1px_0_var(--color-line)] py-1"
+            ? "bar-glass bg-bg/85 backdrop-blur-md shadow-[0_1px_0_var(--color-line)] py-1"
             : "bg-transparent"
         }`}
       >

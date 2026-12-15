@@ -1,8 +1,8 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useInView } from "framer-motion";
 import { Star, Quote, ChevronLeft, ChevronRight } from "lucide-react";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 
 const GOOGLE_REVIEWS_URL =
   "https://www.google.com/maps/place/AUR%C3%89+Beauty+Lounge/@13.6967777,-89.2858204,14z/data=!4m10!1m2!2m1!1sAUR%C3%89+Beauty+Lounge+San+Salvador!3m6!1s0x8f63310cf2187955:0xa1f4ffa6681c99ad!8m2!3d13.6967777!4d-89.2497715!15sCiBBVVLDiSBCZWF1dHkgTG91bmdlIFNhbiBTYWx2YWRvcloiIiBhdXLDqSBiZWF1dHkgbG91bmdlIHNhbiBzYWx2YWRvcpIBDGJlYXV0eV9zYWxvbpoBRENpOURRVWxSUVVOdlpFTm9kSGxqUmpsdlQyNXNVMDFIT1d0U1YzQjJVMVU1VkZkSFduVk5SVGxRVkVkMFZsWnJSUkFC4AEA-gEECAAQSg!16s%2Fg%2F11hgk3__gv?entry=ttu&g_ep=EgoyMDI2MDgwNS4xIKXMDSoASAFQAw%3D%3D";
@@ -105,6 +105,8 @@ export default function Reviews() {
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [paused, setPaused] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const visible = useInView(rootRef); // fuera de pantalla no avanza
 
   const go = useCallback((dir: number) => {
     setDirection(dir);
@@ -112,15 +114,15 @@ export default function Reviews() {
   }, []);
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || !visible) return;
     const t = setInterval(() => go(1), INTERVAL);
     return () => clearInterval(t);
-  }, [paused, go]);
+  }, [paused, visible, go]);
 
   const review = reviews[index];
 
   return (
-    <div className="w-full">
+    <div ref={rootRef} className="w-full">
       {/* Encabezado */}
       <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
         <div>

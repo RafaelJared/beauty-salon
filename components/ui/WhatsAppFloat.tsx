@@ -62,10 +62,8 @@ export default function WhatsAppFloat() {
       </motion.button>
 
       {/* Pulsing ring */}
-      <motion.div
-        animate={{ scale: [1, 1.4, 1], opacity: [0.6, 0, 0.6] }}
-        transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute inset-0 rounded-full bg-[#25D366]/40 -z-10"
+      <div
+        className="wa-ring absolute inset-0 rounded-full bg-[#25D366]/40 -z-10"
       />
     </div>
   );

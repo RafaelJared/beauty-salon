@@ -11,7 +11,7 @@ export default function BookingTopBar({ labels, step, done = false, onStep }: {
   const router = useRouter();
   const back = () => (step > 1 && !done ? onStep(step - 1) : router.push("/servicios"));
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-bg/90 backdrop-blur-md shadow-[0_1px_0_var(--color-line)]">
+    <header className="fixed top-0 left-0 right-0 z-50 bar-glass bg-bg/90 backdrop-blur-md shadow-[0_1px_0_var(--color-line)]">
       <nav className="section-padding grid grid-cols-[auto_1fr_auto] items-center gap-2 h-16 sm:h-20">
         <button type="button" onClick={back} aria-label="Volver" title="Volver"
           className="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-line bg-white/70 text-ink flex items-center justify-center hover:bg-gold hover:border-gold hover:text-white transition-colors">

@@ -242,7 +242,7 @@ export default function Contact() {
 
                 {/* Overlay */}
                 <div className="absolute inset-0 flex items-end justify-center pb-3">
-                  <span className="bg-white/90 backdrop-blur-sm text-gold text-xs font-body font-medium px-4 py-1.5 rounded-full shadow-soft flex items-center gap-1.5">
+                  <span className="bg-white/95 text-gold text-xs font-body font-medium px-4 py-1.5 rounded-full shadow-soft flex items-center gap-1.5">
                     <MapPin size={12} />
                     Abrir en Google Maps
                   </span>

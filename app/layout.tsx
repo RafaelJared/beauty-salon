@@ -3,6 +3,8 @@ import "./globals.css";
 import { Toaster } from "react-hot-toast";
 import WhatsAppFloat from "@/components/ui/WhatsAppFloat";
 import MapFloat from "@/components/ui/MapFloat";
+import PerfGuard from "@/components/ui/PerfGuard";
+import { PERF_SCRIPT } from "@/lib/perfScript";
 import Navbar from "@/components/sections/Navbar";
 import Footer from "@/components/sections/Footer";
 
@@ -66,8 +68,10 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es" className="scroll-smooth">
+    <html lang="es" className="scroll-smooth" suppressHydrationWarning>
       <head>
+        {/* Detecta equipos lentos antes de pintar (texto fijo, sin datos externos) */}
+        <script dangerouslySetInnerHTML={{ __html: PERF_SCRIPT }} />
         <meta
           name="facebook-domain-verification"
           content="sfrdtbn74yupbejx9a7rogndv41h1i"
@@ -75,6 +79,7 @@ export default function RootLayout({
       </head>
 
       <body className="bg-bg font-body antialiased">
+        <PerfGuard />
         <Navbar />
 
         <main>{children}</main>

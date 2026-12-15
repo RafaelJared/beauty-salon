@@ -44,7 +44,8 @@ export default function Gallery() {
           // e imágenes https de sus CDNs (evita enlaces javascript: o a otros sitios)
           const mapped: IgPost[] = raw.slice(0, 3).map((p: any, i: number) => ({
             id:           String(p.id ?? i),
-            media_url:    safeHttpsUrl(p.mediaType === "VIDEO" ? p.thumbnailUrl : p.mediaUrl, MEDIA_HOSTS) ?? "",
+            media_url:    safeHttpsUrl(p.sizes?.large?.mediaUrl, MEDIA_HOSTS) // tamaño justo para la tarjeta
+              ?? safeHttpsUrl(p.mediaType === "VIDEO" ? p.thumbnailUrl : p.mediaUrl, MEDIA_HOSTS) ?? "",
             permalink:    safeHttpsUrl(p.permalink, ["instagram.com"]) ?? IG_PROFILE,
             caption:      typeof p.prunedCaption === "string" ? p.prunedCaption.slice(0, 300) : "",
             media_type:   p.mediaType === "VIDEO" ? "VIDEO" : "IMAGE",

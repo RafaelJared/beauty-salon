@@ -312,12 +312,13 @@ body {
   bottom: 2rem;
   right: 2rem;
   z-index: 1000;
-  filter: drop-shadow(0 4px 20px rgba(37, 211, 102, 0.4));
-  transition: transform 0.3s ease, filter 0.3s ease;
+  border-radius: 9999px;
+  box-shadow: 0 4px 20px rgba(37, 211, 102, 0.4);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 .whatsapp-float:hover {
   transform: scale(1.1);
-  filter: drop-shadow(0 6px 28px rgba(37, 211, 102, 0.5));
+  box-shadow: 0 6px 28px rgba(37, 211, 102, 0.5);
 }
 
 /* ── Botón destacado "Agendar Cita": dorado, con brillo y pulso ── */
@@ -378,4 +379,42 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .trust-marquee { animation: none; }
+}
+
+/* ── Entrada de la portada: en CSS para que el texto aparezca sin esperar a que cargue el JavaScript ── */
+.hero-in { animation: heroIn 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94) backwards; }
+@keyframes heroIn { from { opacity: 0; transform: translateY(40px); } }
+@media (prefers-reduced-motion: reduce) { .hero-in { animation: none; } }
+
+/* ── Movimientos continuos: solo transform/opacity (los anima la tarjeta gráfica) ── */
+.float-up    { animation: floatUp 4s ease-in-out infinite; }
+.float-down  { animation: floatDown 5s ease-in-out 1s infinite; }
+.float-arrow { animation: floatArrow 1.5s ease-in-out infinite; }
+.wa-ring     { animation: waRing 2.5s ease-in-out infinite; }
+@keyframes floatUp    { 50% { transform: translateY(-8px); } }
+@keyframes floatDown  { 50% { transform: translateY(8px); } }
+@keyframes floatArrow { 50% { transform: translateY(6px); } }
+@keyframes waRing {
+  0%, 100% { transform: scale(1);   opacity: .6; }
+  50%      { transform: scale(1.4); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .float-up, .float-down, .float-arrow, .wa-ring { animation: none; }
+}
+
+/* ── Modo ligero automático (ver lib/perf.ts): mismo diseño, sin los efectos
+      que obligan a redibujar la pantalla en cada cuadro ── */
+html[data-perf="lite"] .btn-agendar,
+html[data-perf="lite"] .animate-pulse-dot,
+html[data-perf="lite"] .animate-ping { animation: none; }
+html[data-perf="lite"] .wa-ring,
+html[data-perf="lite"] .animate-ping { display: none; }
+html[data-perf="lite"] .bar-glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: rgba(250, 247, 242, 0.98);
+}
+html[data-perf="lite"] .trust-mask {
+  -webkit-mask-image: none;
+  mask-image: none;
 }
