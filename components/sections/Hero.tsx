@@ -18,12 +18,9 @@ const ALL_VIDEOS: HeroVideo[] = [
   { src: "/images/hero-3.mp4" },
   { src: "/images/hero-4.mp4" },
 ];
-// Equipos lentos: solo los videos más livianos, empezando por el menor
-const LITE_VIDEOS: HeroVideo[] = [
-  { src: "/images/hero-4.mp4" },
-  { src: "/images/ondas.mp4", label: "Ondas perfectas" },
-  { src: "/images/hero-1.mp4" },
-];
+// Equipos lentos: los mismos videos en versión pequeña (public/images/lite/, mismo nombre).
+// Si agregas un video arriba, agrega también su versión en esa carpeta.
+const LITE_VIDEOS: HeroVideo[] = ALL_VIDEOS.map((v) => ({ ...v, src: v.src.replace("/images/", "/images/lite/") }));
 
 export default function Hero() {
   const lite = useLite(); // null hasta saber el tipo de equipo: aún no se descarga ningún video
@@ -154,7 +151,7 @@ export default function Hero() {
               {/* Marco del video */}
               <div ref={frameRef} className="relative bg-bg-alt w-52 sm:w-64 md:w-60 lg:w-72 h-[380px] sm:h-[480px] md:h-[440px] lg:h-[540px] rounded-[2.5rem] sm:rounded-[3rem] overflow-hidden shadow-strong">
                 <AnimatePresence mode="wait">
-                  <motion.div
+                  {lite !== null && <motion.div
                     key={VIDEOS[current].src}
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
@@ -165,7 +162,7 @@ export default function Hero() {
                     <video
                       ref={videoRef}
                       key={VIDEOS[current].src}
-                      src={lite === null ? undefined : VIDEOS[current].src}
+                      src={VIDEOS[current].src}
                       autoPlay={playing}
                       preload={playing ? "auto" : "none"}
                       muted
@@ -173,7 +170,7 @@ export default function Hero() {
                       onEnded={next}
                       className="w-full h-full object-cover"
                     />
-                  </motion.div>
+                  </motion.div>}
                 </AnimatePresence>
 
                 {/* Overlay suave en los bordes */}
