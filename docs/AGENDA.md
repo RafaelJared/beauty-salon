@@ -62,6 +62,8 @@
 
 Cada reserva del sitio entra como **solicitud** (estado `pending`) y aparta la hora de inmediato: cada hora tiene tantos lugares como profesionales disponibles. En el panel aparece en «Solicitudes por confirmar»; la administración o la profesional asignada la **confirma** o la **rechaza** (rechazar libera la hora). Si se cruza con otra cita o un bloqueo, el servidor responde 409 `CONFLICT` y el panel muestra una ventana de aviso antes de permitir «Confirmar de todos modos». Los avisos por WhatsApp se programan al confirmar. No requiere migración SQL.
 
+Mientras no haya reserva en línea (sin profesionales o servicio sin duración), el formulario por WhatsApp del sitio también envía la solicitud a la agenda (`/api/reservas/solicitud` → `/api/v1/requests`, firmada). Entra pendiente y **sin profesional asignada** (no aparta lugar); aparece en «Solicitudes por confirmar» y en la columna «Sin asignar» del día.
+
 ## 4. Cambios en la base de datos
 
 Migración **`supabase/migrations/003_agenda.sql`** (no borra datos):

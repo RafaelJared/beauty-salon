@@ -15,6 +15,8 @@ import { es } from "date-fns/locale";
 import { User, Phone, CheckCircle2, MessageCircle, ShieldCheck, Clock, CalendarDays, RefreshCw } from "lucide-react";
 import BookingWhatsApp, { SERVICE_ICONS } from "./BookingWhatsApp";
 import { whatsappLink } from "@/lib/whatsapp";
+import BookingTopBar from "@/components/ui/BookingTopBar";
+import LocationMap from "@/components/ui/LocationMap";
 
 type Svc = { slug: string; name: string; price: string | null; duration_text: string | null; duration_minutes: number | null; bookable: boolean };
 type Slot = { starts_at: string; ends_at: string; label: string; end_label: string };
@@ -61,6 +63,7 @@ export default function Booking({ initialService }: { initialService?: string } 
   return (
     <section id="reservar" className="py-24 lg:py-32 bg-bg">
       <div className="section-padding max-w-2xl mx-auto">
+        {mode !== "live" && <BookingTopBar labels={stepLabels} step={1} onStep={() => {}} />}
         <div className="text-center mb-12">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="flex items-center justify-center gap-2 mb-4">
             <div className="w-8 h-px bg-gold" /><span className="eyebrow">Agenda en línea</span><div className="w-8 h-px bg-gold" />
@@ -171,6 +174,8 @@ function LiveBooking({ services, initialService, onWhatsApp }: { services: Svc[]
 
   if (booked) {
     return (
+      <>
+      <BookingTopBar labels={stepLabels} step={4} done onStep={() => {}} />
       <div className="bg-white rounded-4xl p-8 sm:p-10 shadow-card border border-line/40 text-center">
         <CheckCircle2 size={56} className="text-gold mx-auto mb-4" />
         <h3 className="font-display text-3xl text-ink mb-2">¡Recibimos tu solicitud!</h3>
@@ -189,26 +194,14 @@ function LiveBooking({ services, initialService, onWhatsApp }: { services: Svc[]
           <button type="button" onClick={reset} className="btn-outline text-xs py-2.5 px-6 justify-center">Hacer otra reserva</button>
         </div>
       </div>
+      <LocationMap />
+      </>
     );
   }
 
   return (
     <>
-      <div className="flex items-center justify-center gap-1 mb-10">
-        {stepLabels.map((label, i) => {
-          const s = i + 1, active = step === s, isDone = step > s;
-          return (
-            <div key={label} className="flex items-center gap-1">
-              <button type="button" disabled={!isDone} onClick={() => isDone && setStep(s)}
-                className={`flex items-center gap-1.5 transition-all duration-300 ${active ? "opacity-100" : isDone ? "opacity-70 hover:opacity-100 cursor-pointer" : "opacity-30 cursor-default"}`}>
-                <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-body font-medium transition-colors duration-300 ${active ? "bg-gold-deep text-white" : isDone ? "bg-rose/25 text-gold" : "bg-line text-ink-soft"}`}>{isDone ? "✓" : s}</div>
-                <span className="font-body text-xs text-ink hidden sm:block">{label}</span>
-              </button>
-              {i < 3 && <div className="w-5 h-px bg-line mx-1" />}
-            </div>
-          );
-        })}
-      </div>
+      <BookingTopBar labels={stepLabels} step={step} onStep={setStep} />
 
       <div className="bg-white rounded-4xl p-6 sm:p-10 shadow-card border border-line/40 min-h-[300px]">
         {error && <p role="alert" className="mb-4 rounded-2xl bg-red-50 px-4 py-3 font-body text-sm text-red-700">{error}</p>}

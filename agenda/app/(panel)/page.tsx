@@ -105,7 +105,8 @@ export default function AgendaPage() {
       {data && view === "day" && (
         <div className="grid gap-4 xl:grid-cols-[1fr_260px]">
           <DayGrid date={date} appts={appts} blocks={data.blocks} hours={hours}
-            professionals={data.professionals.filter((p) => (pro ? p.id === pro : p.active) || appts.some((a) => a.professional_id === p.id))}
+            professionals={[...data.professionals.filter((p) => (pro ? p.id === pro : p.active) || appts.some((a) => a.professional_id === p.id)),
+              ...(!pro && appts.some((a) => !a.professional_id && localDate(new Date(a.starts_at!)) === date) ? [{ id: "", name: "Sin asignar", color: "#B99B7D", active: true }] : [])]}
             onOpen={setOpenId} />
           {isAdmin && <FreeSlots date={date} professional={pro} />}
         </div>
@@ -188,8 +189,8 @@ function DayGrid({ date, appts, blocks, hours, professionals, onOpen }: {
         {professionals.map((p) => (
           <div key={p.id} className="relative min-w-[150px] flex-1 border-l border-line/50" style={{ height: (hours.end - hours.start) * PPM }}>
             <Lines hours={hours} />
-            {blocks.filter((b) => b.professional_id === p.id || b.professional_id === null).map((b) => <BlockShade key={b.id} b={b} date={date} hours={hours} />)}
-            {appts.filter((a) => a.professional_id === p.id && localDate(new Date(a.starts_at!)) === date).map((a) => {
+            {blocks.filter((b) => (p.id && b.professional_id === p.id) || b.professional_id === null).map((b) => <BlockShade key={b.id} b={b} date={date} hours={hours} />)}
+            {appts.filter((a) => (a.professional_id ?? "") === p.id && localDate(new Date(a.starts_at!)) === date).map((a) => {
               const s = localMinutes(new Date(a.starts_at!));
               return <ApptBlock key={a.id} a={a} top={(s - hours.start) * PPM} height={(a.duration_minutes ?? 30) * PPM} onOpen={onOpen} />;
             })}

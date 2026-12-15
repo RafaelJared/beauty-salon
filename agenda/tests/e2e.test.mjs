@@ -212,6 +212,26 @@ test("solicitudes: confirmar avisa si choca; rechazar libera la hora; doble env�
   assert.equal((await patch(fourth.id, { action: "confirm", force: true })).status, 200, "confirmar de todos modos");
 });
 
+test("solicitud por WhatsApp: llega sin profesional, pendiente, y se confirma o rechaza en el panel", { skip }, async () => {
+  const day = nextWorkday(14, 4);
+  const send = (n, hhmm, k = key()) => signed("POST", "/api/v1/requests", { service: "Diseño de Color", starts_at: at(day, hhmm),
+    name: `WA ${n}`, phone: `7666-000${n}`, idempotency_key: k }, { clientSeed: `wa${n}` });
+  const k = key();
+  const r = await send(1, "09:30", k);
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  assert.equal(r.data.request.status, "pending");
+  assert.equal((await send(1, "09:30", k)).data.request.code, r.data.request.code, "doble envío: una sola solicitud");
+  assert.equal((await send(2, "10:00")).status, 201);
+  assert.equal((await signed("POST", "/api/v1/requests", { service: "No existe", starts_at: at(day, "09:00"), name: "X", phone: "7666-0009", idempotency_key: key() })).status, 404);
+  const pend = (await admin.req("GET", `/api/admin/appointments?status=pending&from=${day}&to=${day}`)).data.appointments.filter((a) => a.customer_name.startsWith("WA "));
+  assert.equal(pend.length, 2);
+  assert.ok(pend.every((a) => a.professional_id === null));
+  const [one, two] = pend.sort((x, y) => x.starts_at.localeCompare(y.starts_at));
+  assert.equal((await admin.req("PATCH", `/api/admin/appointments/${one.id}`, { action: "confirm" })).status, 409, "se cruza con la otra solicitud");
+  assert.equal((await admin.req("PATCH", `/api/admin/appointments/${two.id}`, { action: "reject" })).status, 200);
+  assert.equal((await admin.req("PATCH", `/api/admin/appointments/${one.id}`, { action: "confirm" })).status, 200);
+});
+
 test("validación del servidor e inyección: datos inválidos, SQL y HTML", { skip }, async () => {
   const day = nextWorkday(6, 4);
   const bad = await signed("POST", "/api/v1/bookings", { service: "tinte-de-cabello", starts_at: at(day, "09:00"), name: "", phone: "abc", idempotency_key: key() });

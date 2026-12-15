@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Booking from "@/components/sections/Booking";
-import PageNav from "@/components/ui/PageNav";
 
 export const metadata: Metadata = {
   title: "Agendar cita",
@@ -17,11 +16,8 @@ export default async function AgendarPage({
 
   return (
     <>
-      <PageNav backHref="/servicios" backLabel="Volver a servicios" />
       {/* key: reinicia el formulario si cambia el servicio en la URL */}
-      <div className="-mt-12 sm:-mt-16">
-        <Booking key={initialService ?? "none"} initialService={initialService} />
-      </div>
+      <Booking key={initialService ?? "none"} initialService={initialService} />
     </>
   );
 }

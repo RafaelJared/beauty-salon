@@ -54,6 +54,7 @@ export function RequestActions({ a, onChanged }: { a: Req; onChanged: () => void
               <AlertTriangle size={18} className="mt-0.5 shrink-0" />
               <span>{clash
                 ? <>Cuidado: <b>{a.professional_name}</b> ya está ocupada a esa hora.</>
+                : !a.professional_name ? <>Ya hay otra cita a esa hora. Revisa que alguien pueda atenderla antes de confirmar.</>
                 : <>Ya hay otra cita a esa hora con otra profesional. <b>{a.professional_name}</b> está libre, así que pueden atenderse al mismo tiempo.</>}</span>
             </p>
             <p>Vas a confirmar: <b>{a.customer_name}</b> · {a.service}{a.starts_at && <> · {fmtDateLong(a.starts_at)}, {fmtTime(a.starts_at)}</>}</p>

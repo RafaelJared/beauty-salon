@@ -12,6 +12,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { whatsappLink } from "@/lib/whatsapp";
+import BookingTopBar from "@/components/ui/BookingTopBar";
+import LocationMap from "@/components/ui/LocationMap";
 
 
 // Flujo de reserva SOLO por WhatsApp (respaldo): se usa mientras la agenda
@@ -94,6 +96,19 @@ export default function BookingWhatsApp({ initialService }: { initialService?: s
       `👤 *Nombre:* ${name.trim().slice(0, 80)}\n` +
       `📱 *Teléfono:* ${phone.trim().slice(0, 20)}\n\n` +
       `¿Está disponible ese horario?`;
+    // También llega a la agenda como solicitud pendiente (no bloquea la apertura de WhatsApp)
+    const [hm, ap] = selectedTime.split(" ");
+    let [h, m] = hm.split(":").map(Number);
+    if (ap === "PM" && h !== 12) h += 12;
+    if (ap === "AM" && h === 12) h = 0;
+    if (selectedDate) {
+      const startsAt = `${format(selectedDate, "yyyy-MM-dd")}T${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:00-06:00`;
+      fetch("/api/reservas/solicitud", {
+        method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ service: selectedService, starts_at: startsAt, name: name.trim().slice(0, 80), phone: phone.trim().slice(0, 20),
+          idempotency_key: crypto.randomUUID().replace(/-/g, "") }),
+      }).catch(() => {});
+    }
     window.open(whatsappLink(mensaje), "_blank", "noopener,noreferrer");
     setDone(true);
   }, [name, phone, selectedService, selectedDate, selectedTime]);
@@ -133,33 +148,7 @@ export default function BookingWhatsApp({ initialService }: { initialService?: s
           </motion.p>
         </div>
 
-        {/* Stepper */}
-        {!done && (
-          <div className="flex items-center justify-center gap-1 mb-10">
-            {stepLabels.map((label, i) => {
-              const s = i + 1;
-              const active = step === s;
-              const isDone = step > s;
-              return (
-                <div key={label} className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    disabled={!isDone}
-                    onClick={() => isDone && setStep(s)}
-                    className={`flex items-center gap-1.5 transition-all duration-300 ${active ? "opacity-100" : isDone ? "opacity-70 hover:opacity-100 cursor-pointer" : "opacity-30 cursor-default"}`}
-                  >
-                    <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-body font-medium transition-colors duration-300 ${active ? "bg-gold-deep text-white" : isDone ? "bg-rose/25 text-gold" : "bg-line text-ink-soft"}`}>
-                      {isDone ? "✓" : s}
-                    </div>
-                    <span className="font-body text-xs text-ink hidden sm:block">{label}</span>
-                  </button>
-                  {i < 3 && <div className="w-5 h-px bg-line mx-1" />}
-                </div>
-              );
-            })}
-          </div>
-        )}
-
+        <BookingTopBar labels={stepLabels} step={step} done={done} onStep={setStep} />
         {/* Card — SIN AnimatePresence para evitar el bug del nombre */}
         <div className="bg-white rounded-4xl p-8 sm:p-10 shadow-card border border-line/40 min-h-[300px]">
 
@@ -290,7 +279,7 @@ export default function BookingWhatsApp({ initialService }: { initialService?: s
               <div className="flex items-center gap-2 mb-6 text-ink-soft/70">
                 <ShieldCheck size={14} className="text-gold flex-shrink-0" />
                 <p className="font-body text-xs">
-                  Sin pago en línea — solo confirmas tu cita por WhatsApp. Tus datos no se guardan.
+                  Sin pago en línea — solo confirmas tu cita por WhatsApp. Usamos tus datos solo para gestionar tu cita.
                 </p>
               </div>
               <div className="flex justify-between items-center">
@@ -331,6 +320,7 @@ export default function BookingWhatsApp({ initialService }: { initialService?: s
             </div>
           )}
         </div>
+        {done && <LocationMap />}
       </div>
     </section>
   );
